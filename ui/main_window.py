@@ -10,13 +10,15 @@ from game.clearances import Clearance
 from game.constants import AIRCRAFT_LIMIT, GameMode
 from game.game_state import GameState
 from lessons.lesson_manager import LESSONS
+from sandbox.presets import PRESETS
+from sandbox.sandbox_manager import SHIFT_DURATION
 from story.dialogue import DialogueQueue
 from story.persistence import default_progress_path
 from story.story_manager import CHAPTERS
 from game.events import GameEvent, EventType
 from ui.aircraft_panel import AircraftPanel
 from ui.control_panel import ControlPanel
-from ui.dialogs import show_report, show_warning
+from ui.dialogs import show_report, show_shift_debrief, show_warning
 from ui.lesson_panel import LessonPanel
 from ui.radar_canvas import RadarCanvas
 from ui.story_panel import StoryPanel
@@ -146,7 +148,12 @@ class MainWindow:
         menu_bar.add_cascade(label="View", menu=view, underline=0)
 
         sandbox_menu = tk.Menu(menu_bar, tearoff=False)
+        sandbox_menu.add_command(label="Free Sandbox", command=lambda: self.start_sandbox(restart=True))
         sandbox_menu.add_command(label="Start three-minute shift", command=self.start_challenge)
+        for preset_id, preset in PRESETS.items():
+            sandbox_menu.add_command(label=preset.title,
+                                     command=lambda key=preset_id: self.start_sandbox(preset_id=key))
+        sandbox_menu.add_command(label="View shift debrief", command=self._show_shift_debrief)
         sandbox_menu.add_command(label="Trigger emergency", command=self.trigger_emergency)
         sandbox_menu.add_separator()
         sandbox_menu.add_command(label="Save scenario...", command=self.save_sandbox)
@@ -644,15 +651,17 @@ class MainWindow:
         self._build_game()
         logging.info("Lesson %s started.", lesson_id)
 
-    def start_sandbox(self, *, restart=False, collision_demo=False):
+    def start_sandbox(self, *, restart=False, collision_demo=False, preset_id=None):
         self._cancel_startup()
-        if not self.game.start_sandbox(restart=restart, collision_demo=collision_demo):
+        if not self.game.start_sandbox(restart=restart, collision_demo=collision_demo, preset_id=preset_id):
             return
         self.sandbox = self.game.sandbox
         self.dialogue.clear()
         self.reported = self.boundary_shown = False
         if collision_demo:
             self.dialogue.show("System", "Collision demo ready. Click Resume: these two aircraft will collide in about 4 seconds. Training safety is off.")
+        elif preset_id is not None:
+            self._drain_sandbox_messages()
         else:
             self.dialogue.show("Blaze", f"{self.player_name}, Sandbox is open. Experiment, inspect the traffic, and verify your clearances.")
         self._build_game()
@@ -662,7 +671,7 @@ class MainWindow:
         if self.simulation.mode == GameMode.LESSON:
             self.start_lesson(self.game.active_id, restart=True)
         elif self.simulation.mode == GameMode.SANDBOX:
-            self.start_sandbox(restart=True)
+            self.start_sandbox(restart=True, preset_id=self.sandbox.preset_id)
 
     def start_challenge(self):
         self.start_sandbox(restart=True)
@@ -672,10 +681,24 @@ class MainWindow:
 
     def trigger_emergency(self):
         if self.simulation.mode == GameMode.SANDBOX:
-            if not self.sandbox.trigger_emergency():
+            if self.sandbox.preset:
+                self.dialogue.show("System", "This scenario uses fixed traffic and emergencies.")
+            elif not self.sandbox.trigger_emergency():
                 self.dialogue.show("System", "Emergency unavailable: add airborne traffic or wait for the active emergency to finish.")
             self._drain_sandbox_messages()
             self.refresh()
+
+    def _show_shift_debrief(self):
+        sandbox = self.sandbox
+        if self.simulation.mode != GameMode.SANDBOX or not sandbox.challenge_finished:
+            return
+        retry = show_shift_debrief(self.root, sandbox.challenge_title, sandbox.challenge_report,
+                                   sandbox.timeline, "Retry scenario" if sandbox.preset else "Restart shift")
+        if retry and self.root.winfo_exists() and self.sandbox is sandbox:
+            if sandbox.preset:
+                self.retry_game()
+            else:
+                self.start_challenge()
 
     def _drain_sandbox_messages(self):
         if self.sandbox.messages:
@@ -983,6 +1006,8 @@ class MainWindow:
             combo = tk.OptionMenu(options_row, selected, *options,
                                   command=lambda value, v=variable: setattr(self.sandbox, v, value))
             combo.configure(width=8)
+            if self.sandbox.preset and variable == "traffic_rate":
+                combo.configure(state="disabled")
             combo.pack(side="left")
         toggles = tk.Frame(settings)
         toggles.pack(fill="x")
@@ -990,8 +1015,11 @@ class MainWindow:
                                  ("Separation warnings", "separation_warnings")):
             target = self.sandbox if attribute == "emergencies" else self.simulation
             var = tk.BooleanVar(value=getattr(target, attribute))
-            tk.Checkbutton(toggles, text=label, variable=var,
-                            command=lambda t=target, a=attribute, v=var: setattr(t, a, v.get())).pack(side="left", padx=3)
+            toggle = tk.Checkbutton(toggles, text=label, variable=var,
+                                    command=lambda t=target, a=attribute, v=var: setattr(t, a, v.get()))
+            if self.sandbox.preset and attribute == "emergencies":
+                toggle.configure(state="disabled")
+            toggle.pack(side="left", padx=3)
         safety_settings = tk.LabelFrame(self.frame, text="Safety thresholds", padx=3, pady=2)
         safety_settings.pack(in_=bar, fill="x", pady=(3, 0))
         self.sandbox_settings = (settings, safety_settings)
@@ -1128,7 +1156,8 @@ class MainWindow:
                 show_warning(story_warning)
                 self.dialogue.show("TRAINER01", story_warning)
                 return
-        result = self.simulation.transmit(callsign, clearance)
+        transmitter = self.sandbox if self.simulation.mode == GameMode.SANDBOX else self.simulation
+        result = transmitter.transmit(callsign, clearance)
         if not result.safe:
             show_warning(result.message + "\n\nClearance was not transmitted. Review the situation and try again.")
             self.dialogue.show("Blaze", result.message)
@@ -1196,7 +1225,8 @@ class MainWindow:
                 self._drain_sandbox_messages()
                 if self.sandbox.challenge_finished and not self.reported:
                     self.reported = True
-                    messagebox.showinfo("Shift report", self.sandbox.challenge_report, parent=self.root)
+                    self.refresh()
+                    self._show_shift_debrief()
                     if not self.root.winfo_exists():
                         return
             if self.simulation.game_over:
@@ -1318,9 +1348,14 @@ class MainWindow:
                                   self.dialogue.current, self.images, mode.name)
         if mode == GameMode.SANDBOX:
             if self.sandbox.challenge_active:
-                self.lesson_panel.title_label.configure(text="Three-minute shift")
-                self.lesson_panel.objectives.configure(text=f"Time remaining: {max(0, 180 - int(self.sandbox.challenge_elapsed))}s\nAssignments completed: {self.sandbox.challenge_handled}\nDestinations missed: {self.sandbox.challenge_missed}\nFollow each flight strip destination; keep separation.")
+                self.lesson_panel.title_label.configure(text=self.sandbox.challenge_title)
+                objective = self.sandbox.preset.briefing if self.sandbox.preset else "Follow each flight strip destination; keep separation."
+                remaining = max(0, SHIFT_DURATION - int(self.sandbox.challenge_elapsed))
+                self.lesson_panel.objectives.configure(
+                    text=f"Time remaining: {remaining}s\nAssignments completed: {self.sandbox.challenge_handled}\n"
+                         f"Destinations missed: {self.sandbox.challenge_missed}\n{objective}")
             elif self.sandbox.challenge_finished:
+                self.lesson_panel.title_label.configure(text=self.sandbox.challenge_title)
                 self.lesson_panel.objectives.configure(text=self.sandbox.challenge_report)
             else:
                 self.lesson_panel.objectives.configure(text="Sandbox menu: Start shift, Trigger emergency, Save / Load scenario.\nYellow dashed arrow: 8-second target direction.")

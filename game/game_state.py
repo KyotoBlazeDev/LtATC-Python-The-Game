@@ -7,6 +7,7 @@ from game.constants import GameMode
 from game.simulation import Simulation
 from lessons.lesson_manager import LESSONS, LessonManager
 from sandbox.sandbox_manager import SandboxManager
+from sandbox.presets import PRESETS
 from story.story_manager import StoryManager
 from story.story_state import StoryState
 from story.persistence import load_progress, save_progress
@@ -62,8 +63,10 @@ class GameState:
         self.story_manager.start(chapter_id, self.simulation)
         return True
 
-    def start_sandbox(self, *, restart: bool = False, collision_demo: bool = False) -> bool:
-        if self.simulation.mode == GameMode.SANDBOX and not restart and not collision_demo:
+    def start_sandbox(self, *, restart: bool = False, collision_demo: bool = False,
+                      preset_id: str | None = None) -> bool:
+        preset = PRESETS[preset_id] if preset_id is not None else None
+        if self.simulation.mode == GameMode.SANDBOX and not (restart or collision_demo or preset):
             return False
         self.simulation.reset(GameMode.SANDBOX)
         self.active_id = None
@@ -71,6 +74,10 @@ class GameState:
         self.lessons.current = None
         self.story_manager.current = None
         self.sandbox = SandboxManager(self.simulation)
+        if preset is not None:
+            self.sandbox.start_challenge(preset_id)
+            self.simulation.pause()
+            return True
         if collision_demo:
             self.simulation.training_safety = False
             self.simulation.pause()

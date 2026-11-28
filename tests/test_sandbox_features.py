@@ -71,6 +71,64 @@ class SandboxFeatureTests(unittest.TestCase):
         self.assertNotIn(plane.callsign, self.game.simulation.aircraft)
         self.assertIn("Destination missed", manager.messages[-1])
 
+    def test_fixed_scenarios_can_be_completed_and_restarted(self):
+        sim = self.game.simulation
+        for preset, first, second in (
+                ("busy_runway", "ARRIVAL 08", "CARGO 80"),
+                ("priority_arrival", "MEDIC 81", "ARRIVAL 09")):
+            with self.subTest(preset=preset):
+                self.game.start_sandbox(preset_id=preset)
+                manager = self.game.sandbox
+                starting_traffic = list(sim.aircraft.values())
+                self.assertEqual(starting_traffic, list(manager.preset.starting_traffic()))
+                self.assertTrue(sim.paused)
+                self.assertIsNone(manager.spawn())
+                self.assertFalse(manager.trigger_emergency())
+                sim.resume()
+                self.assertTrue(manager.transmit(first, Clearance(C.APPROACH)).safe)
+                self.assertTrue(manager.transmit(first, Clearance(C.LAND)).safe)
+                for _ in range(50):
+                    sim.update(.2)
+                    manager.update(.2)
+                if preset == "busy_runway":
+                    self.assertTrue(manager.transmit(second, Clearance(C.TAKEOFF)).safe)
+                else:
+                    self.assertTrue(manager.transmit(second, Clearance(C.APPROACH)).safe)
+                    self.assertTrue(manager.transmit(second, Clearance(C.LAND)).safe)
+                for _ in range(150):
+                    sim.update(.2)
+                    manager.update(.2)
+                self.assertTrue(manager.challenge_finished)
+                self.assertIn("Objective complete", manager.challenge_report)
+                self.assertEqual(manager.challenge_handled, 2)
+                if preset == "priority_arrival":
+                    self.assertTrue(any("MEDIC 81: Priority landing complete" in event
+                                        for event in manager.timeline))
+                self.game.start_sandbox(preset_id=preset)
+                self.assertEqual(list(sim.aircraft.values()), list(manager.preset.starting_traffic()))
+                self.assertEqual(self.game.sandbox.timeline, [])
+
+    def test_debrief_records_clearances_and_separation_warning_episodes(self):
+        self.game.start_sandbox(preset_id="priority_arrival")
+        sim = self.game.simulation
+        manager = self.game.sandbox
+        self.assertFalse(manager.transmit("MEDIC 81", Clearance(C.GO_AROUND)).safe)
+        self.assertTrue(manager.transmit("MEDIC 81", Clearance(C.APPROACH)).safe)
+        self.assertTrue(manager.transmit("MEDIC 81", Clearance(C.GO_AROUND)).safe)
+        priority = sim.aircraft["MEDIC 81"]
+        arrival = sim.aircraft["ARRIVAL 09"]
+        arrival.x = priority.x + 60
+        arrival.altitude = arrival.target_altitude = 2000
+        manager.update(.2)
+        manager.update(.2)
+        self.assertEqual(len(manager.timeline), 2)
+        self.assertIn("00:00  MEDIC 81: Go-around issued.", manager.timeline)
+        self.assertIn("00:00  ARRIVAL 09 / MEDIC 81: Separation warning.", manager.timeline)
+        sim.resume()
+        arrival.x = 740
+        manager.update(.2)
+        self.assertIn("00:00  ARRIVAL 09: Destination missed (LAND).", manager.timeline)
+
     def test_all_exit_gates_and_landing_assignment(self):
         manager = self.game.sandbox
         plane = self.game.simulation.get_aircraft("ACADEMY 02")
@@ -150,6 +208,48 @@ class SandboxFeatureTests(unittest.TestCase):
 
 
 class FeatureSmokeTests(unittest.TestCase):
+    def test_preset_menu_and_debrief_retry(self):
+        root = create_test_root()
+        try:
+            with patch("ui.main_window.default_progress_path", return_value=None):
+                window = MainWindow(root)
+            menu_bar = root.nametowidget(root.cget("menu"))
+            sandbox_menu = next(menu_bar.nametowidget(menu_bar.entrycget(index, "menu"))
+                                for index in range(menu_bar.index("end") + 1)
+                                if menu_bar.type(index) == "cascade"
+                                and menu_bar.entrycget(index, "label") == "Sandbox")
+            sandbox_menu.invoke("Busy Runway")
+            self.assertEqual(window.lesson_panel.title_label.cget("text"), "Busy Runway")
+            starting_traffic = list(window.sandbox.preset.starting_traffic())
+            sim = window.simulation
+            sim.get_aircraft("ARRIVAL 08").x = 740
+            sim.resume()
+            window.sandbox.update(.2)
+            window.sandbox.finish_challenge()
+            debrief_contents = []
+
+            def retry_from_debrief():
+                dialog = next(widget for widget in root.winfo_children()
+                              if widget.winfo_class() == "Toplevel")
+                try:
+                    widgets = list(self.descendants(dialog))
+                    timeline = next(widget for widget in widgets if widget.winfo_class() == "Text")
+                    debrief_contents.append(timeline.get("1.0", "end"))
+                    retry = next(widget for widget in widgets if widget.winfo_class() == "Button"
+                                 and widget.cget("text") == "Retry scenario")
+                    retry.invoke()
+                finally:
+                    if dialog.winfo_exists():
+                        dialog.destroy()
+
+            root.after_idle(retry_from_debrief)
+            sandbox_menu.invoke("View shift debrief")
+            self.assertIn("00:00  ARRIVAL 08: Destination missed", debrief_contents[0])
+            self.assertEqual(list(sim.aircraft.values()), starting_traffic)
+            self.assertTrue(sim.paused)
+        finally:
+            root.destroy()
+
     def test_lesson_four_radar_and_save_load_menu(self):
         root = create_test_root()
         try:
