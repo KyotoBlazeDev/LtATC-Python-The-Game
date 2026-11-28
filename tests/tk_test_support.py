@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Create Tk roots for GUI tests."""
 
 import sys

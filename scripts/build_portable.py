@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Build, extract, and smoke-test a Windows x64 portable release."""
 import argparse
 import hashlib

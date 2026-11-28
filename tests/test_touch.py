@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Touch selection and controls using Tk's synthesized pointer events."""
 import tkinter as tk
 import unittest

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Own the lifetime of the active menu, lesson, story chapter, or sandbox."""
 import logging
 from copy import deepcopy

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Regression checks for scene and actor lifetime ownership."""
 import unittest
 

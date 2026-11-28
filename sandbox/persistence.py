@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Portable, validated Sandbox snapshots. Loading never mutates a live session."""
 import json
 import os

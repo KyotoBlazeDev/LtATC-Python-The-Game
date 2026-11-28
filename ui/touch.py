@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Size classic Tk controls in effective pixels without changing their fonts."""
 import math
 

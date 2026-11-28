@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Behavioral checks for the incident case studies and simulation."""
 import unittest
 

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Windows 95-inspired visual defaults for the Tk interface."""
 
 import tkinter as tk

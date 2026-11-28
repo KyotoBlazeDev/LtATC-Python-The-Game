@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Cached heading sprites using Tk only, preserving the portable runtime."""
 
 from math import ceil, cos, hypot, radians, sin

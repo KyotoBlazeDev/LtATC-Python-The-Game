@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 import random
 from math import isfinite
 from game.aircraft import Aircraft, AircraftState

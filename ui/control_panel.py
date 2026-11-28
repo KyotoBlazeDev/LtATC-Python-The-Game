@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 import tkinter as tk
 from ui.touch import size_touch_control
 from game.aircraft import AircraftState

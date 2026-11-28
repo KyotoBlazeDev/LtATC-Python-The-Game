@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Story-specific objective and decision controls."""
 import webbrowser
 import tkinter as tk

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Regression checks for validation, runway state, and persistent progress."""
 from math import inf, nan
 from pathlib import Path

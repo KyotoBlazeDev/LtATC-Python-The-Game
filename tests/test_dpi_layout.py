@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """High-DPI layout checks for the fixed-size main application window."""
 
 import tkinter.font as tkfont

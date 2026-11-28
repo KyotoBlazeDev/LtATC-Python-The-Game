@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Source version and the version stamped into a portable build."""
 import json
 import sys

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from story.incident_chapters import Detroit1990, LosAngeles1991, Providence1999, StLouis1994
 from game.constants import GameMode
 

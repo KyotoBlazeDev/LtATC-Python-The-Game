@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from lessons.lesson_01_departure import DepartureLesson
 from lessons.lesson_02_heading import HeadingLesson
 from lessons.lesson_03_separation import SeparationLesson

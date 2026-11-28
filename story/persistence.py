@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Versioned, failure-tolerant persistence for story and lesson progress."""
 import json
 import logging

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from game.clearances import Clearance
 
 class LessonBase:

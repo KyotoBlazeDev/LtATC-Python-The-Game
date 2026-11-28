@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Swept collision checks in simplified game units, separate from separation alerts."""
 from dataclasses import dataclass
 from itertools import combinations

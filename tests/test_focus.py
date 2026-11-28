@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Window focus regressions without requiring a desktop display."""
 import unittest
 from types import SimpleNamespace

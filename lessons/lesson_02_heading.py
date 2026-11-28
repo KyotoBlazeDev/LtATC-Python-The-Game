@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from game.aircraft import Aircraft, AircraftState
 from lessons.lesson_base import LessonBase
 

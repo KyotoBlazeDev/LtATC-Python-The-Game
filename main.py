@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Launch LtATC: Python The Game with `python main.py`."""
 import logging
 import argparse

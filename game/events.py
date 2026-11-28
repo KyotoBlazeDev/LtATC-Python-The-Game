@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Small event vocabulary shared by story and presentation code."""
 from dataclasses import dataclass
 from enum import Enum, auto

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Resolve safe versions and publication intent for portable builds."""
 import re
 

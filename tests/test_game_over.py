@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Collision, terminal-state, restart and real Tk rendering regressions."""
 import tkinter as tk
 import unittest

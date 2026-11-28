@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Stress checks for Tk callbacks, bindings, and embedded display modes."""
 
 import unittest

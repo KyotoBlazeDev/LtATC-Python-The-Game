@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Reusable chapter contract and checkpoint snapshots."""
 from copy import deepcopy
 from game.events import EventType, GameEvent

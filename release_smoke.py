@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Exercise the real bundled GUI without touching the player's saved progress."""
 import json
 import traceback

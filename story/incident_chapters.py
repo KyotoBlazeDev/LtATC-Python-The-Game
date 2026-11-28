@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Source-labeled, simplified decision studies of documented ATC incidents."""
 
 from game.aircraft import Aircraft, AircraftState

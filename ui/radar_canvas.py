@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 import tkinter as tk
 from ui.touch import touch_pixels
 from ui.plane_sprite import PlaneSprite
