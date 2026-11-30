@@ -56,6 +56,34 @@ Use Python 3.11 or newer. No packages or network access are required.
 python main.py
 ```
 
+### GTK 4 Sandbox
+
+Run the optional GTK frontend from the source checkout with Python 3.11 or
+newer and an active desktop session. On Debian or Ubuntu, install GTK 4,
+PyGObject, and the Cairo bindings for the system Python.
+
+```sh
+sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-4.0
+python3 main.py --gtk
+```
+
+On Fedora, use `sudo dnf install python3-gobject gtk4`. For Arch Linux, macOS,
+and Windows (MSYS2), see the [PyGObject installation guide](https://pygobject.gnome.org/getting_started.html).
+The GTK option is documented for source checkouts. Use the regular Tkinter
+launcher for the portable Windows build.
+
+GTK opens in paused Free Sandbox. Select an aircraft on the radar or in the
+traffic strips, then issue clearances and select **Resume**. The scenario
+selector also offers **Busy Runway** and **Priority Arrival**. Story, Lessons,
+scenario files, three-minute shifts, DOS, and Teletext are available in Tkinter.
+
+GTK is a desktop widget toolkit, and PyGObject exposes it to Python. The GTK
+frontend uses native controls and a Cairo drawing area for radar. A GLib timer
+advances the same simulation and Sandbox rules used by Tkinter. GTK 4 needs
+platform libraries and introspection data alongside the Python bindings, which
+adds a packaging dependency for a standalone build.
+[PyGObject overview](https://pygobject.gnome.org/) · [GTK drawing area](https://docs.gtk.org/gtk4/class.DrawingArea.html)
+
 ## Portable Windows release
 
 The portable edition is a Windows x64 ZIP. Extract the entire ZIP and run
