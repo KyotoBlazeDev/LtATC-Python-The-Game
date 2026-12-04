@@ -174,7 +174,7 @@ Choose **View → DOS Console** for a separate 80 × 25 blue-screen tactical vie
 
 ### Artwork and AI Transparency
 
-All original visual assets for LtATC: Python The Game are handmade by the developer, KyotoBlazeDev. Generative AI is not used to create the game's original artwork.
+KyotoBlazeDev hand-made the original LtATC artwork, including Mervyn, the game logo, and the aircraft sprites. The Training Manager pairs the developer's Mervyn illustration with an AI-assisted airport banner drawn by Codex using the Pixel Art MCP tools. See [the asset notes](assets/README.txt) for the files and usage.
 
 AI-assisted development tools, including Codex, may assist with programming, debugging, and implementation under human supervision.
 

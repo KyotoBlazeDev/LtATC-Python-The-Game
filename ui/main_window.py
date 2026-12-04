@@ -354,6 +354,7 @@ class MainWindow:
         for key, filename, factor in (("logo", "LtATC_Python_The_Game_logo.png", 2),
                                        ("startup", "startup_radar_1990s.png", 2),
                                        ("startup_airport", "startup_airport_photo.png", 2),
+                                       ("training_airport", "training_airport.png", 1),
                                        ("Blaze", "BlazeFerrende_avatar_bust.png", 11),
                                        ("Mervyn", "Mervyn.png", 7),
                                        ("plane_marker", "Plane_remastered.png", 26),
@@ -370,7 +371,8 @@ class MainWindow:
                                         ("separation_warning", "separation_warnings.png", 2),
                                         ("green_mark", "green_mark.png", 12)):
             try:
-                images[key] = tk.PhotoImage(file=str(ASSETS / filename)).subsample(factor)
+                image = tk.PhotoImage(file=str(ASSETS / filename))
+                images[key] = image.zoom(2) if key == "training_airport" else image.subsample(factor)
             except tk.TclError:
                 logging.warning("Asset unavailable: %s", filename)
         return images
@@ -592,6 +594,15 @@ class MainWindow:
         panel = tk.Frame(desktop, bd=3, relief="raised", padx=10, pady=8)
         panel.pack(expand=True)
         classic_title_bar(panel, "LtATC Training Manager").pack(fill="x", pady=(0, 8))
+        airport = self.images.get("training_airport")
+        mascot = self.images.get("Mervyn")
+        if airport or mascot:
+            artwork = tk.Frame(panel)
+            artwork.pack(anchor="center", pady=(0, 6))
+            if airport:
+                tk.Label(artwork, image=airport, bd=0).pack(side="left")
+            if mascot:
+                tk.Label(artwork, image=mascot, bd=0).pack(side="left", padx=(10 if airport else 0, 0))
         tk.Label(panel, text="Select a training lesson", font="LtATCTitleFont", anchor="w").pack(fill="x", pady=(2, 6))
         self._player_name_input(panel)
         for lesson in LESSONS:

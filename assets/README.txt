@@ -1,7 +1,6 @@
 Included artwork is loaded directly by Tkinter. The logo appears on the menu;
 boom_explosion.png marks the collision location on the standard radar at game over;
-Blaze appears as a dialogue portrait; Mervyn's supplied mascot artwork is retained
-for future lesson integration. Plane_remastered.png supplies the window and portable
+Blaze appears as a dialogue portrait. Plane_remastered.png supplies the window and portable
 executable icon and radar targets, which rotate with current heading in five-degree
 steps. Plane.png is retained as the original artwork;
 selected_frame.png and unselected_frame.png frame targets on the standard radar;
@@ -15,3 +14,10 @@ separation_warnings.png replaces the standard radar's text-only predicted-confli
 green_mark.png marks completed lessons and Story Mode case studies;
 Wingsley_Emblem.png appears on the menu. Remaining supplied assets are retained
 for future characters and interface expansions. Keep filenames unchanged.
+
+Training Manager artwork
+- training_airport.png is an AI-assisted airport scene drawn by Codex with
+  Pixel Art MCP. The original 152 × 48 PNG uses the Sweetie 16 palette and
+  is displayed at 2× with Tkinter's integer pixel scaling.
+- Mervyn.png is the original handmade mascot illustration by KyotoBlazeDev,
+  displayed alongside the banner.

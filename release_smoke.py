@@ -21,13 +21,15 @@ def run_smoke_test(report_path):
         window = MainWindow(root)
         window._cancel_startup()
         # The build runner supplies an isolated LOCALAPPDATA directory.
-        if len(window.images) != 18:
+        if len(window.images) != 19:
             raise RuntimeError("One or more required images did not load")
         frames = sorted((ASSETS / "startup_animation").glob("frame_*.png"))
         if not frames or not (ASSETS / "bedstead.otf").is_file():
             raise RuntimeError("Startup animation or bundled font is missing")
         for frame in frames:
             tk.PhotoImage(master=root, file=str(frame))
+        window.show_lesson_menu()
+        root.update()
         window.show_menu()
         root.update()
         window.start_sandbox()
