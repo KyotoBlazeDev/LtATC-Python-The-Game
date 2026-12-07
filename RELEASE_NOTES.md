@@ -1,3 +1,9 @@
+# December 20, 2026 release
+
+- The Training Manager displays an AI-assisted airport banner (`training_airport.png`)
+  drawn by Codex using Pixel Art MCP alongside the Mervyn illustration hand-drawn
+  by KyotoBlazeDev. See the [asset credits](assets/README.txt).
+
 # LtATC v0.9.0-beta-7
 
 ## Desktop touch controls
