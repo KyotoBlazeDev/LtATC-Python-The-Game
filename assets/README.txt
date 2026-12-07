@@ -21,3 +21,8 @@ Training Manager artwork
   is displayed at 2× with Tkinter's integer pixel scaling.
 - Mervyn.png is the original handmade mascot illustration by KyotoBlazeDev,
   displayed alongside the banner.
+
+Simulation menu artwork
+- pause_icon.png, play_icon.png, and reset_icon.png come from the LAZARUS
+  school game (games/main-game/assets/quest2). Its credits identify the
+  Quest 2 console pack as user-supplied and created with Claude.

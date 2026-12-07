@@ -121,8 +121,10 @@ class MainWindow:
         menu_bar.add_cascade(label="Controller", menu=controller, underline=0)
 
         simulation = tk.Menu(menu_bar, tearoff=False)
-        simulation.add_command(label="Pause Simulation", command=self.simulation.pause, accelerator="P")
-        simulation.add_command(label="Resume Simulation", command=self.simulation.resume, accelerator="R")
+        simulation.add_command(label="Pause Simulation", image=self.images.get("pause_icon"), compound="left",
+                               command=self.simulation.pause, accelerator="P")
+        simulation.add_command(label="Resume Simulation", image=self.images.get("play_icon"), compound="left",
+                               command=self.simulation.resume, accelerator="R")
         self.menu_safety_var = tk.BooleanVar(value=True)
         simulation.add_checkbutton(label="Training Safety", variable=self.menu_safety_var,
                                    command=self._menu_toggle_safety)
@@ -131,7 +133,8 @@ class MainWindow:
             speed.add_command(label=label, command=lambda v=value: self._set_speed(v))
         simulation.add_cascade(label="Simulation Speed", menu=speed)
         simulation.add_separator()
-        simulation.add_command(label="Reset Scenario", command=self._reset_active_scenario)
+        simulation.add_command(label="Reset Scenario", image=self.images.get("reset_icon"), compound="left",
+                               command=self._reset_active_scenario)
         simulation.add_command(label="Collision Demonstration", command=self._start_collision_demo)
         menu_bar.add_cascade(label="Simulation", menu=simulation, underline=1)
         self.simulation_menu = simulation
@@ -362,6 +365,9 @@ class MainWindow:
                                        ("selected_frame", "selected_frame.png", 12),
                                        ("unselected_frame", "unselected_frame.png", 12),
                                        ("paused", "paused.png", 2),
+                                       ("pause_icon", "pause_icon.png", 3),
+                                       ("play_icon", "play_icon.png", 3),
+                                       ("reset_icon", "reset_icon.png", 3),
                                        ("critical", "critical.png", 2),
                                        ("explosion", "boom_explosion.png", 6),
                                         ("separation_warning_frame", "separation_warnings_frame.png", 12),
