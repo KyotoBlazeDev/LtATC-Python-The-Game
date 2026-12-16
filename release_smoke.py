@@ -11,6 +11,15 @@ from ui.main_window import ASSETS, MainWindow
 from app_version import current_version
 
 
+REQUIRED_IMAGES = {
+    "logo", "startup", "startup_airport", "training_airport", "Blaze", "Mervyn",
+    "plane_marker", "emblem", "selected_frame", "unselected_frame", "paused",
+    "pause_icon", "play_icon", "reset_icon", "critical", "explosion",
+    "separation_warning_frame", "separation_critical_frame", "directional_prompt",
+    "training_note", "separation_warning", "green_mark",
+}
+
+
 def run_smoke_test(report_path):
     root = None
     result = {"ok": False}
@@ -21,8 +30,9 @@ def run_smoke_test(report_path):
         window = MainWindow(root)
         window._cancel_startup()
         # The build runner supplies an isolated LOCALAPPDATA directory.
-        if len(window.images) != 19:
-            raise RuntimeError("One or more required images did not load")
+        missing_images = REQUIRED_IMAGES.difference(window.images)
+        if missing_images:
+            raise RuntimeError("Required images did not load: " + ", ".join(sorted(missing_images)))
         frames = sorted((ASSETS / "startup_animation").glob("frame_*.png"))
         if not frames or not (ASSETS / "bedstead.otf").is_file():
             raise RuntimeError("Startup animation or bundled font is missing")
