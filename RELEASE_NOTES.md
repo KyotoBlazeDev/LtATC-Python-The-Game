@@ -1,9 +1,9 @@
-# December 20, 2026 release
+# LtATC v0.9.0-beta-9 — December 20, 2026
 
 - The Training Manager displays an AI-assisted airport banner (`training_airport.png`)
   drawn by Codex using Pixel Art MCP alongside the Mervyn illustration hand-drawn
   by KyotoBlazeDev. See the [asset credits](assets/README.txt).
-- In v0.9.0-beta-8, the **Simulation** menu adds icons beside **Pause Simulation**,
+- The **Simulation** menu adds icons beside **Pause Simulation**,
   **Resume Simulation**, and **Reset Scenario**. The icons come from the LAZARUS
   school game's user-supplied Quest 2 console pack, created with Claude. See the
   [asset credits](assets/README.txt).
