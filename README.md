@@ -210,4 +210,4 @@ To try game over, open Sandbox, click **Collision demo**, then **Resume**. The d
 <img width="113" height="175" alt="pwrdLogo175" src="https://github.com/user-attachments/assets/50c4e081-63e5-4ea3-872f-29bd96990d5a" />
 
 ## Feedback
-Bugs and pull requests are welcome; the Code of Conduct is now published. See (CODE_OF_CONDUCT.md)[CODE_OF_CONDUCT.md] for more details. The bugs are reported to issue if you find the issue. Also, pull requests are required with DCOs. Suggestions are welcome if you have any questions about feature requests. Security and policy are available in [SECURITY.md].
+Bugs and pull requests are welcome; the Code of Conduct is now published. See [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for more details. The bugs are reported to issue if you find the issue. Also, pull requests are required with DCOs. Suggestions are welcome if you have any questions about feature requests. Security and policy are available in [SECURITY](SECURITY.md).
