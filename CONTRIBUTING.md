@@ -6,7 +6,6 @@ Any issues and bugs are appreciated. But it's important to read this.
 Please follow [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
 ## Ways to Contribute
-
 You can help by:
 
 - Reporting bugs
@@ -19,11 +18,9 @@ You can help by:
 - Suggesting carefully researched Incident Studies
 
 ## Reporting Bugs
-
 Before submitting a report, check existing issues for duplicates.
 
 Include:
-
 - Operating system
 - Python version
 - Display resolution and scaling percentage
@@ -123,14 +120,29 @@ Contributions must:
 - Focus on safety lessons rather than entertainment value.
 Do not reproduce copyrighted reports or long passages verbatim.
 
-## AI-Assisted Contributions
-AI-assisted tools may be used, but contributors remain responsible for everything they submit.
-You must:
-- Review generated code and writing carefully.
-- Verify historical and technical claims against authoritative sources.
-- Test generated changes.
-- Disclose substantial AI assistance in the pull request.
-- Ensure the contribution does not contain fabricated sources or copied material.
+## Zero-Tolerance AI & Automation Policy (Adapted from QEMU's 2025 Policy)
+To protect **GPL-3.0-or-later** copyright provenance, ensure clean code maintainability, and keep this repository a human-to-human collaboration, **external contributions containing any AI-generated content are strictly prohibited**.
+
+*(Note: While the project maintainer uses AI-assisted tools internally under strict review, external pull requests and issues must be 100% human-authored.)*
+
+### 1. Strictly Banned
+* **No AI-Generated Code or Assets:** Do not submit code, tests, scripts, artwork, or documentation generated or modified by Large Language Models (LLMs), AI coding assistants (e.g., Copilot, Codex, Claude, Cursor), or generative art tools.
+* **No AI-Written Communication:** Commit messages, pull request descriptions, issue reports, and replies to review feedback **must be written entirely by a human**.
+* **No Autonomous AI Agents:** Automated bots or AI agents are strictly forbidden from opening issues, submitting pull requests, or posting comments on this repository.
+* **No AI Bug Scanner Dumps:** Do not submit automated fuzzer logs or LLM-generated vulnerability/bug reports. All bug reports must be manually reproduced and written by a human.
+
+### 2. Contributor Certification (`Signed-off-by`)
+By submitting a pull request, you certify that:
+1. You wrote the entire contribution yourself without generative AI tools.
+2. You have the legal right to submit the work under **GNU GPL-3.0-or-later**.
+3. You understand every line of code and have tested it locally.
+
+Include a Developer Certificate of Origin sign-off in your commit messages (`git commit -s`):
+```text
+Signed-off-by: Your Name <your.email@example.com>
+```
+
+*Pull requests or issues suspected of using generative AI or automated agents will be closed immediately without review. Repeated violations will result in a ban under the [Code of Conduct](CODE_OF_CONDUCT.md).*
 
 ## Pull Requests
 Keep each pull request focused on one clear change.
@@ -143,5 +155,4 @@ A pull request should include:
 - Any known limitations
 
 ## Licensing contributions
-
 Original code contributions are accepted under **GPL-3.0-or-later**. By submitting a contribution, you confirm you have the rights needed to provide it under that license. Preserve third-party copyright notices, credits, and applicable license terms; do not assume external artwork, fonts, or photographs are GPL-licensed. Previously distributed CC0-1.0 material retains its prior permissions.
