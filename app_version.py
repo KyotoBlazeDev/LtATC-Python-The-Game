@@ -5,7 +5,7 @@ import json
 import sys
 from pathlib import Path
 
-VERSION = "v0.9.0-beta-9"
+VERSION = "v1.0.0"
 
 
 def current_version():
