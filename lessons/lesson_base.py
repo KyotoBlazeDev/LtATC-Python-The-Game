@@ -2,6 +2,7 @@
 
 from game.clearances import Clearance
 
+
 class LessonBase:
     lesson_id = ""
     title = ""

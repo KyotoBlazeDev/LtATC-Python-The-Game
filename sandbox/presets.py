@@ -15,13 +15,26 @@ class SandboxPreset:
 
     def starting_traffic(self):
         for callsign in self.departures:
-            yield Aircraft(callsign, 445, 360, state=AircraftState.HOLDING_SHORT,
-                           destination="WEST")
+            yield Aircraft(
+                callsign,
+                445,
+                360,
+                state=AircraftState.HOLDING_SHORT,
+                destination="WEST",
+            )
         for callsign, x, altitude in self.arrivals:
-            yield Aircraft(callsign, x, 360, altitude=altitude, speed=65,
-                           target_altitude=altitude, target_speed=65,
-                           state=AircraftState.AIRBORNE,
-                           emergency=callsign == self.priority, destination="LAND")
+            yield Aircraft(
+                callsign,
+                x,
+                360,
+                altitude=altitude,
+                speed=65,
+                target_altitude=altitude,
+                target_speed=65,
+                state=AircraftState.AIRBORNE,
+                emergency=callsign == self.priority,
+                destination="LAND",
+            )
 
 
 PRESETS = {

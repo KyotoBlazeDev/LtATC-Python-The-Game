@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Swept collision checks in simplified game units, separate from separation alerts."""
+
 from dataclasses import dataclass
 from itertools import combinations
 from math import sqrt
@@ -40,7 +41,11 @@ def find_collision(aircraft, previous):
             lo, hi = max(lo, enter), min(hi, leave)
         elif abs(dz) > 100:
             continue
-        aa, bb, cc = vx * vx + vy * vy, 2 * (dx * vx + dy * vy), dx * dx + dy * dy - 12 ** 2
+        aa, bb, cc = (
+            vx * vx + vy * vy,
+            2 * (dx * vx + dy * vy),
+            dx * dx + dy * dy - 12**2,
+        )
         if aa:
             discriminant = bb * bb - 4 * aa * cc
             if discriminant < 0:

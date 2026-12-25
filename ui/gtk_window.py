@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Optional GTK 4 frontend for Sandbox."""
+
 from math import hypot, tau
 from time import monotonic
 
@@ -24,6 +25,7 @@ class GtkUnavailable(RuntimeError):
 def run():
     try:
         import gi
+
         gi.require_version("Gtk", "4.0")
         gi.require_version("Gdk", "4.0")
         gi.require_foreign("cairo")
@@ -57,19 +59,28 @@ class SandboxWindow:
         self.window = gtk.ApplicationWindow(application=app, title="LtATC — Sandbox")
         self.window.set_default_size(1050, 680)
 
-        layout = gtk.Box(orientation=gtk.Orientation.VERTICAL, spacing=8,
-                         margin_top=10, margin_bottom=10, margin_start=10, margin_end=10)
+        layout = gtk.Box(
+            orientation=gtk.Orientation.VERTICAL,
+            spacing=8,
+            margin_top=10,
+            margin_bottom=10,
+            margin_start=10,
+            margin_end=10,
+        )
         self.window.set_child(layout)
         toolbar = gtk.Box(spacing=6)
         layout.append(toolbar)
         self.scenarios = gtk.DropDown.new_from_strings(
-            ["Free Sandbox", *(preset.title for preset in PRESETS.values())])
+            ["Free Sandbox", *(preset.title for preset in PRESETS.values())]
+        )
         self.scenarios.connect("notify::selected", lambda *_: self.restart())
         toolbar.append(self.scenarios)
         self.pause = self.button(toolbar, gtk, "Resume", self.toggle_pause)
         self.button(toolbar, gtk, "Restart", self.restart)
         self.spawn = self.button(toolbar, gtk, "Add aircraft", self.add_aircraft)
-        self.emergency = self.button(toolbar, gtk, "Trigger emergency", self.trigger_emergency)
+        self.emergency = self.button(
+            toolbar, gtk, "Trigger emergency", self.trigger_emergency
+        )
         toolbar.append(gtk.Label(label="Traffic rate"))
         self.rates = ("Manual", "Low", "Medium", "High")
         self.rate = gtk.DropDown.new_from_strings(self.rates)
@@ -105,14 +116,16 @@ class SandboxWindow:
         self.clearances.append(gtk.Label(label="Clearances", xalign=0))
         grid = gtk.Grid(column_spacing=6, row_spacing=6, column_homogeneous=True)
         self.clearances.append(grid)
-        for cell, (label, kind) in enumerate((
-            ("Takeoff", ClearanceType.TAKEOFF),
-            ("Land", ClearanceType.LAND),
-            ("Go around", ClearanceType.GO_AROUND),
-            ("Hold", ClearanceType.HOLD),
-            ("Line up", ClearanceType.LINE_UP_AND_WAIT),
-            ("Approach", ClearanceType.APPROACH),
-        )):
+        for cell, (label, kind) in enumerate(
+            (
+                ("Takeoff", ClearanceType.TAKEOFF),
+                ("Land", ClearanceType.LAND),
+                ("Go around", ClearanceType.GO_AROUND),
+                ("Hold", ClearanceType.HOLD),
+                ("Line up", ClearanceType.LINE_UP_AND_WAIT),
+                ("Approach", ClearanceType.APPROACH),
+            )
+        ):
             button = gtk.Button(label=label)
             button.connect("clicked", lambda _, action=kind: self.transmit(action))
             grid.attach(button, cell % 3, cell // 3, 1, 1)
@@ -128,8 +141,12 @@ class SandboxWindow:
             value = gtk.SpinButton.new_with_range(lower, upper, step)
             value.set_value(initial)
             row.append(value)
-            send = self.button(row, gtk, label.split()[0],
-                               lambda action=kind, field=value: self.transmit(action, field))
+            send = self.button(
+                row,
+                gtk,
+                label.split()[0],
+                lambda action=kind, field=value: self.transmit(action, field),
+            )
             value.connect("activate", lambda _, button=send: button.emit("clicked"))
         self.runway = gtk.Label(xalign=0)
         sidebar.append(self.runway)
@@ -154,7 +171,11 @@ class SandboxWindow:
         self.game.start_sandbox(restart=True, preset_id=preset)
         self.sim.pause()
         self.last_tick = monotonic()
-        self.message = PRESETS[preset].briefing if preset else "Select an aircraft on the radar or in the traffic list."
+        self.message = (
+            PRESETS[preset].briefing
+            if preset
+            else "Select an aircraft on the radar or in the traffic list."
+        )
         self.game.sandbox.messages.clear()
         self.rate.set_selected(0)
         self.refresh()
@@ -165,7 +186,7 @@ class SandboxWindow:
 
     def tick(self):
         now = monotonic()
-        dt = min(now - self.last_tick, .2)
+        dt = min(now - self.last_tick, 0.2)
         self.last_tick = now
         if not self.window.is_active():
             self.sim.pause()
@@ -200,7 +221,9 @@ class SandboxWindow:
             self.message = " ".join(sandbox.messages)
             sandbox.messages.clear()
         else:
-            self.message = "Emergency unavailable. Check active traffic and runway status."
+            self.message = (
+                "Emergency unavailable. Check active traffic and runway status."
+            )
         self.refresh()
 
     def transmit(self, kind, field=None):
@@ -213,7 +236,9 @@ class SandboxWindow:
         self.message = result.message
         if result.safe:
             label = kind.name.replace("_", " ").lower()
-            self.message = f"{callsign}: Roger, {label}" + (f" {value}." if value is not None else ".")
+            self.message = f"{callsign}: Roger, {label}" + (
+                f" {value}." if value is not None else "."
+            )
             if metrics.unsafe_clearances_prevented > metrics.self_corrections:
                 metrics.self_corrections += 1
         self.refresh()
@@ -221,8 +246,10 @@ class SandboxWindow:
     def select_on_radar(self, _gesture, _count, x, y):
         sx = self.radar.get_width() / RADAR_WIDTH
         sy = self.radar.get_height() / RADAR_HEIGHT
-        candidates = [(hypot(x - plane.x * sx, y - plane.y * sy), plane.callsign)
-                      for plane in self.sim.aircraft.values()]
+        candidates = [
+            (hypot(x - plane.x * sx, y - plane.y * sy), plane.callsign)
+            for plane in self.sim.aircraft.values()
+        ]
         distance, callsign = min(candidates, default=(float("inf"), None))
         self.sim.select(callsign if distance <= 22 else None)
         self.refresh()
@@ -242,14 +269,23 @@ class SandboxWindow:
             if row is None:
                 row = self.gtk.ListBoxRow()
                 row.callsign = callsign
-                row.set_child(self.gtk.Label(xalign=0, margin_top=4, margin_bottom=4,
-                                             margin_start=6, margin_end=6))
+                row.set_child(
+                    self.gtk.Label(
+                        xalign=0,
+                        margin_top=4,
+                        margin_bottom=4,
+                        margin_start=6,
+                        margin_end=6,
+                    )
+                )
                 self.rows[callsign] = row
                 self.traffic.append(row)
-            text = (f"{callsign}{' • PRIORITY' if plane.emergency else ''} → {plane.destination}\n"
-                    f"{plane.state.name.replace('_', ' ').title()}\n"
-                    f"Assigned  {plane.target_altitude} ft  {plane.target_heading:03.0f}°  "
-                    f"{plane.target_speed} kt")
+            text = (
+                f"{callsign}{' • PRIORITY' if plane.emergency else ''} → {plane.destination}\n"
+                f"{plane.state.name.replace('_', ' ').title()}\n"
+                f"Assigned  {plane.target_altitude} ft  {plane.target_heading:03.0f}°  "
+                f"{plane.target_speed} kt"
+            )
             label = row.get_child()
             if label.get_text() != text:
                 label.set_text(text)
@@ -263,7 +299,9 @@ class SandboxWindow:
         running = not (self.sim.game_over or self.sim.session_finished)
         self.pause.set_label("Resume" if self.sim.paused else "Pause")
         self.pause.set_sensitive(running)
-        self.clearances.set_sensitive(running and self.sim.selected_callsign is not None)
+        self.clearances.set_sensitive(
+            running and self.sim.selected_callsign is not None
+        )
         self.spawn.set_sensitive(running and not sandbox.challenge_active)
         self.rate.set_sensitive(running and sandbox.preset is None)
         self.emergency.set_sensitive(running and sandbox.preset is None)
@@ -290,15 +328,15 @@ class SandboxWindow:
 
     def draw_radar(self, _area, cr, width, height):
         cr.scale(width / RADAR_WIDTH, height / RADAR_HEIGHT)
-        cr.set_source_rgb(.063, .118, .137)
+        cr.set_source_rgb(0.063, 0.118, 0.137)
         cr.paint()
         cr.set_line_width(1)
-        cr.set_source_rgb(.16, .29, .29)
+        cr.set_source_rgb(0.16, 0.29, 0.29)
         for radius in (80, 160, 240):
             cr.arc(350, 295, radius, 0, tau)
             cr.stroke()
 
-        cr.set_source_rgb(.44, .85, .85)
+        cr.set_source_rgb(0.44, 0.85, 0.85)
         cr.set_font_size(13)
         for label, x1, y1, x2, y2, tx, ty in GATES:
             cr.move_to(x1, y1)
@@ -308,7 +346,7 @@ class SandboxWindow:
             cr.show_text(label)
 
         runway = self.sim.runway
-        runway_color = (.94, .57, .24) if runway.closed else (.79, .82, .80)
+        runway_color = (0.94, 0.57, 0.24) if runway.closed else (0.79, 0.82, 0.80)
         cr.set_source_rgb(*runway_color)
         cr.set_line_width(9)
         cr.move_to(runway.start_x, runway.start_y)
@@ -323,13 +361,13 @@ class SandboxWindow:
             x, y = plane.x, plane.y
             trail = self.sim.trails.get(plane.callsign)
             if trail:
-                cr.set_source_rgb(.26, .46, .40)
+                cr.set_source_rgb(0.26, 0.46, 0.40)
                 cr.move_to(*trail[0])
                 for point in trail:
                     cr.line_to(*point)
                 cr.stroke()
             if plane.selected:
-                cr.set_source_rgb(1, .95, .64)
+                cr.set_source_rgb(1, 0.95, 0.64)
                 cr.arc(x, y, 12, 0, tau)
                 cr.stroke()
                 if plane.altitude > 0:
@@ -338,11 +376,13 @@ class SandboxWindow:
                     cr.line_to(*plane.predicted_position(8))
                     cr.stroke()
                     cr.set_dash([])
-            color = (1, .35, .38) if plane.emergency else (.51, .91, .79)
+            color = (1, 0.35, 0.38) if plane.emergency else (0.51, 0.91, 0.79)
             cr.set_source_rgb(*color)
             cr.arc(x, y, 5, 0, tau)
             cr.fill()
             label = f"{plane.callsign}  {plane.altitude} ft  {plane.heading:03.0f}°"
             label_width = cr.text_extents(label).width
-            cr.move_to(max(4, min(x + 12, RADAR_WIDTH - label_width - 4)), max(14, y - 12))
+            cr.move_to(
+                max(4, min(x + 12, RADAR_WIDTH - label_width - 4)), max(14, y - 12)
+            )
             cr.show_text(label)

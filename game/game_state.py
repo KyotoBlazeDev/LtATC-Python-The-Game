@@ -1,18 +1,20 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Own the lifetime of the active menu, lesson, story chapter, or sandbox."""
+
 import logging
 from copy import deepcopy
 from pathlib import Path
+
 from game.aircraft import Aircraft, AircraftState
 from game.constants import GameMode
 from game.simulation import Simulation
 from lessons.lesson_manager import LESSONS, LessonManager
-from sandbox.sandbox_manager import SandboxManager
 from sandbox.presets import PRESETS
+from sandbox.sandbox_manager import SandboxManager
+from story.persistence import load_progress, save_progress
 from story.story_manager import StoryManager
 from story.story_state import StoryState
-from story.persistence import load_progress, save_progress
 
 
 class GameState:
@@ -42,7 +44,11 @@ class GameState:
     def start_lesson(self, lesson_id: str, *, restart: bool = False) -> bool:
         if not any(lesson.lesson_id == lesson_id for lesson in LESSONS):
             raise ValueError(f"Unknown lesson {lesson_id}")
-        if self.simulation.mode == GameMode.LESSON and self.active_id == lesson_id and not restart:
+        if (
+            self.simulation.mode == GameMode.LESSON
+            and self.active_id == lesson_id
+            and not restart
+        ):
             return False
         self.simulation.reset(GameMode.LESSON)
         self.active_id = lesson_id
@@ -53,7 +59,11 @@ class GameState:
         return True
 
     def start_chapter(self, chapter_id: str, *, restart: bool = False) -> bool:
-        if self.simulation.mode == GameMode.STORY and self.active_id == chapter_id and not restart:
+        if (
+            self.simulation.mode == GameMode.STORY
+            and self.active_id == chapter_id
+            and not restart
+        ):
             return False
         if not self.story_manager.unlocked(chapter_id):
             raise ValueError("Chapter is locked")
@@ -65,10 +75,17 @@ class GameState:
         self.story_manager.start(chapter_id, self.simulation)
         return True
 
-    def start_sandbox(self, *, restart: bool = False, collision_demo: bool = False,
-                      preset_id: str | None = None) -> bool:
+    def start_sandbox(
+        self,
+        *,
+        restart: bool = False,
+        collision_demo: bool = False,
+        preset_id: str | None = None,
+    ) -> bool:
         preset = PRESETS[preset_id] if preset_id is not None else None
-        if self.simulation.mode == GameMode.SANDBOX and not (restart or collision_demo or preset):
+        if self.simulation.mode == GameMode.SANDBOX and not (
+            restart or collision_demo or preset
+        ):
             return False
         self.simulation.reset(GameMode.SANDBOX)
         self.active_id = None
@@ -83,19 +100,45 @@ class GameState:
         if collision_demo:
             self.simulation.training_safety = False
             self.simulation.pause()
-            for callsign, x, heading in (("ACADEMY 02", 230, 90), ("ACADEMY 03", 470, 270)):
-                self.simulation.spawn_aircraft(Aircraft(
-                    callsign, x, 250, heading=heading, altitude=3000, speed=100,
-                    target_heading=heading, target_altitude=3000, target_speed=100,
-                    state=AircraftState.AIRBORNE))
+            for callsign, x, heading in (
+                ("ACADEMY 02", 230, 90),
+                ("ACADEMY 03", 470, 270),
+            ):
+                self.simulation.spawn_aircraft(
+                    Aircraft(
+                        callsign,
+                        x,
+                        250,
+                        heading=heading,
+                        altitude=3000,
+                        speed=100,
+                        target_heading=heading,
+                        target_altitude=3000,
+                        target_speed=100,
+                        state=AircraftState.AIRBORNE,
+                    )
+                )
             return True
-        self.simulation.spawn_aircraft(Aircraft("ACADEMY 02", 390, 280, heading=270, altitude=3000,
-                                                speed=90, target_heading=270, target_altitude=3000,
-                                                target_speed=90, state=AircraftState.AIRBORNE, destination="EAST"))
+        self.simulation.spawn_aircraft(
+            Aircraft(
+                "ACADEMY 02",
+                390,
+                280,
+                heading=270,
+                altitude=3000,
+                speed=90,
+                target_heading=270,
+                target_altitude=3000,
+                target_speed=90,
+                state=AircraftState.AIRBORNE,
+                destination="EAST",
+            )
+        )
         return True
 
     def load_sandbox(self, path):
         from sandbox.persistence import load_scenario
+
         loaded = load_scenario(path)
         self.simulation.__dict__.clear()
         self.simulation.__dict__.update(loaded.simulation.__dict__)
@@ -106,7 +149,12 @@ class GameState:
         self.completion_recorded = False
 
     def complete_lesson(self, lesson_id: str) -> bool:
-        if self.simulation.game_over or self.simulation.mode != GameMode.LESSON or self.active_id != lesson_id or self.completion_recorded:
+        if (
+            self.simulation.game_over
+            or self.simulation.mode != GameMode.LESSON
+            or self.active_id != lesson_id
+            or self.completion_recorded
+        ):
             return False
         previous = deepcopy(self.story.__dict__)
         first_completion = lesson_id not in self.story.lessons_completed
@@ -122,7 +170,11 @@ class GameState:
         return True
 
     def complete_chapter(self, chapter_id: str) -> bool:
-        if self.simulation.mode != GameMode.STORY or self.active_id != chapter_id or self.completion_recorded:
+        if (
+            self.simulation.mode != GameMode.STORY
+            or self.active_id != chapter_id
+            or self.completion_recorded
+        ):
             return False
         previous = deepcopy(self.story.__dict__)
         first_completion = chapter_id not in self.story.chapters_completed

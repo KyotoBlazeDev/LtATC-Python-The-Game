@@ -5,7 +5,6 @@
 import tkinter as tk
 import tkinter.font as tkfont
 
-
 CLASSIC_GRAY = "#c0c0c0"
 CLASSIC_DARK = "#808080"
 CLASSIC_LIGHT = "#ffffff"
@@ -25,7 +24,9 @@ def _first_available(root: tk.Misc, *families: str) -> str:
 def apply_classic_theme(root: tk.Tk) -> None:
     """Apply one coherent Win95-era option database before widgets are built."""
     ui_family = _first_available(root, "MS Sans Serif", "Microsoft Sans Serif", "Arial")
-    fixed_family = _first_available(root, "Fixedsys", "Bedstead", "Consolas", "Courier New")
+    fixed_family = _first_available(
+        root, "Fixedsys", "Bedstead", "Consolas", "Courier New"
+    )
 
     named_fonts = {
         "TkDefaultFont": (ui_family, 8, "normal"),

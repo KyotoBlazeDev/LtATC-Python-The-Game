@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from enum import Enum, auto
 
+
 class ClearanceType(Enum):
     TAKEOFF = auto()
     LAND = auto()
@@ -13,6 +14,7 @@ class ClearanceType(Enum):
     SPEED = auto()
     LINE_UP_AND_WAIT = auto()
     APPROACH = auto()
+
 
 @dataclass(frozen=True)
 class Clearance:

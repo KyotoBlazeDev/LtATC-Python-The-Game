@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from enum import Enum, auto
 from math import cos, radians, sin
 
+
 class AircraftState(Enum):
     PARKED = auto()
     TAXI = auto()
@@ -16,6 +17,7 @@ class AircraftState(Enum):
     LANDING = auto()
     LANDED = auto()
     HOLDING = auto()
+
 
 @dataclass
 class Aircraft:
@@ -54,10 +56,20 @@ class Aircraft:
         if self.state == AircraftState.LANDED and self.speed < 1:
             self.state = AircraftState.PARKED
             self.on_runway = False
-        if self.state not in {AircraftState.PARKED, AircraftState.HOLDING_SHORT, AircraftState.LINE_UP, AircraftState.LANDED} and (self.altitude > 0 or self.state in {AircraftState.TAKEOFF_ROLL, AircraftState.LANDING}):
-            self.x += self.speed * sin(radians(self.heading)) * dt * .3
-            self.y -= self.speed * cos(radians(self.heading)) * dt * .3
+        if self.state not in {
+            AircraftState.PARKED,
+            AircraftState.HOLDING_SHORT,
+            AircraftState.LINE_UP,
+            AircraftState.LANDED,
+        } and (
+            self.altitude > 0
+            or self.state in {AircraftState.TAKEOFF_ROLL, AircraftState.LANDING}
+        ):
+            self.x += self.speed * sin(radians(self.heading)) * dt * 0.3
+            self.y -= self.speed * cos(radians(self.heading)) * dt * 0.3
 
     def predicted_position(self, seconds: float) -> tuple[float, float]:
         h = radians(self.target_heading)
-        return self.x + self.target_speed * sin(h) * seconds * .3, self.y - self.target_speed * cos(h) * seconds * .3
+        return self.x + self.target_speed * sin(
+            h
+        ) * seconds * 0.3, self.y - self.target_speed * cos(h) * seconds * 0.3

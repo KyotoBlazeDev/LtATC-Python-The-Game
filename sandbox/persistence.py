@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Portable, validated Sandbox snapshots. Loading never mutates a live session."""
+
 import json
 import os
 from dataclasses import asdict
@@ -17,26 +18,45 @@ from sandbox.sandbox_manager import SandboxManager
 
 def save_scenario(path, manager):
     sim = manager.simulation
-    if sim.mode != GameMode.SANDBOX or sim.game_over or manager.challenge_active or manager.challenge_finished:
+    if (
+        sim.mode != GameMode.SANDBOX
+        or sim.game_over
+        or manager.challenge_active
+        or manager.challenge_finished
+    ):
         raise ValueError("Save a regular Sandbox session before game over.")
     aircraft = []
     for plane in sim.aircraft.values():
         item = asdict(plane)
         item["state"] = plane.state.name
         aircraft.append(item)
-    payload = {"version": 1, "aircraft": aircraft, "runway": asdict(sim.runway),
-               "settings": {key: getattr(manager, key) for key in
-                            ("traffic_rate", "weather", "time_of_day", "emergencies")},
-               "simulation": {"speed": sim.speed, "training_safety": sim.training_safety,
-                              "separation_warnings": sim.separation_warnings,
-                              "selected_callsign": sim.selected_callsign,
-                              "thresholds": [sim.safety.horizontal_warning,
-                                             sim.safety.horizontal_critical, sim.safety.vertical_warning]},
-               "closure_remaining": manager._closure_remaining}
+    payload = {
+        "version": 1,
+        "aircraft": aircraft,
+        "runway": asdict(sim.runway),
+        "settings": {
+            key: getattr(manager, key)
+            for key in ("traffic_rate", "weather", "time_of_day", "emergencies")
+        },
+        "simulation": {
+            "speed": sim.speed,
+            "training_safety": sim.training_safety,
+            "separation_warnings": sim.separation_warnings,
+            "selected_callsign": sim.selected_callsign,
+            "thresholds": [
+                sim.safety.horizontal_warning,
+                sim.safety.horizontal_critical,
+                sim.safety.vertical_warning,
+            ],
+        },
+        "closure_remaining": manager._closure_remaining,
+    }
     path = Path(path)
     temporary = None
     try:
-        with NamedTemporaryFile("w", encoding="utf-8", dir=path.parent, delete=False) as stream:
+        with NamedTemporaryFile(
+            "w", encoding="utf-8", dir=path.parent, delete=False
+        ) as stream:
             temporary = stream.name
             json.dump(payload, stream, indent=2, allow_nan=False)
         os.replace(temporary, path)
@@ -51,29 +71,61 @@ def load_scenario(path):
         raise ValueError("Scenario file is too large.")
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
-        if not isinstance(data, dict) or type(data["version"]) is not int or data["version"] != 1 or not isinstance(data["aircraft"], list) or len(data["aircraft"]) > AIRCRAFT_LIMIT:
+        if (
+            not isinstance(data, dict)
+            or type(data["version"]) is not int
+            or data["version"] != 1
+            or not isinstance(data["aircraft"], list)
+            or len(data["aircraft"]) > AIRCRAFT_LIMIT
+        ):
             raise ValueError("Unsupported scenario format or aircraft limit.")
         sim = Simulation()
         sim.reset(GameMode.SANDBOX)
         for item in data["aircraft"]:
             if not isinstance(item, dict):
                 raise ValueError("Invalid aircraft record.")
-            if not isinstance(item["callsign"], str) or not item["callsign"].strip() or len(item["callsign"]) > 40 or not item["callsign"].isprintable():
+            if (
+                not isinstance(item["callsign"], str)
+                or not item["callsign"].strip()
+                or len(item["callsign"]) > 40
+                or not item["callsign"].isprintable()
+            ):
                 raise ValueError("Invalid callsign.")
-            for key, low, high in (("x", -30, 730), ("y", -30, 620),
-                                   ("heading", 0, 360), ("target_heading", 0, 360),
-                                   ("altitude", 0, 10000), ("target_altitude", 0, 10000),
-                                   ("speed", 0, 250), ("target_speed", 0, 250)):
+            for key, low, high in (
+                ("x", -30, 730),
+                ("y", -30, 620),
+                ("heading", 0, 360),
+                ("target_heading", 0, 360),
+                ("altitude", 0, 10000),
+                ("target_altitude", 0, 10000),
+                ("speed", 0, 250),
+                ("target_speed", 0, 250),
+            ):
                 value = item[key]
-                if isinstance(value, bool) or not isinstance(value, (int, float)) or not isfinite(value) or not low <= value <= high:
+                if (
+                    isinstance(value, bool)
+                    or not isinstance(value, (int, float))
+                    or not isfinite(value)
+                    or not low <= value <= high
+                ):
                     raise ValueError(f"Invalid aircraft {key}.")
             for key in ("selected", "emergency", "on_runway"):
                 if type(item[key]) is not bool:
                     raise ValueError(f"Invalid aircraft {key}.")
-            if type(item["altitude"]) is not int or type(item["target_altitude"]) is not int:
+            if (
+                type(item["altitude"]) is not int
+                or type(item["target_altitude"]) is not int
+            ):
                 raise ValueError("Altitude must be a whole number.")
             destination = item.get("destination", "")
-            if not isinstance(destination, str) or destination not in ("", "LAND", "NORTH", "EAST", "SOUTH", "WEST"):
+            if not isinstance(destination, str) or destination not in (
+                "",
+                "LAND",
+                "NORTH",
+                "EAST",
+                "SOUTH",
+                "WEST",
+            ):
                 raise ValueError("Invalid aircraft destination.")
             item["state"] = AircraftState[item["state"]]
             plane = Aircraft(**item)
@@ -102,7 +154,11 @@ def load_scenario(path):
                 raise ValueError("Invalid simulation flag.")
             setattr(sim, key, settings[key])
         thresholds = settings["thresholds"]
-        if not isinstance(thresholds, list) or len(thresholds) != 3 or any(type(v) not in (int, float) or not isfinite(v) for v in thresholds):
+        if (
+            not isinstance(thresholds, list)
+            or len(thresholds) != 3
+            or any(type(v) not in (int, float) or not isfinite(v) for v in thresholds)
+        ):
             raise ValueError("Invalid separation thresholds.")
         sim.safety.set_thresholds(*thresholds)
         selected = settings["selected_callsign"]
@@ -113,9 +169,11 @@ def load_scenario(path):
         for plane in sim.aircraft.values():
             manager.assign_destination(plane)
         settings = data["settings"]
-        for key, options in (("traffic_rate", ("Manual", "Low", "Medium", "High")),
-                             ("weather", ("Clear", "Cloudy", "Rain")),
-                             ("time_of_day", ("Day", "Dusk", "Night"))):
+        for key, options in (
+            ("traffic_rate", ("Manual", "Low", "Medium", "High")),
+            ("weather", ("Clear", "Cloudy", "Rain")),
+            ("time_of_day", ("Day", "Dusk", "Night")),
+        ):
             if settings[key] not in options:
                 raise ValueError(f"Invalid {key}.")
             setattr(manager, key, settings[key])
@@ -123,10 +181,21 @@ def load_scenario(path):
             raise ValueError("Invalid emergency setting.")
         manager.emergencies = settings["emergencies"]
         remaining = data.get("closure_remaining", 0)
-        if type(remaining) not in (int, float) or not isfinite(remaining) or not 0 <= remaining <= 15 or (remaining and not sim.runway.closed):
+        if (
+            type(remaining) not in (int, float)
+            or not isfinite(remaining)
+            or not 0 <= remaining <= 15
+            or (remaining and not sim.runway.closed)
+        ):
             raise ValueError("Invalid runway closure timer.")
         manager._closure_remaining = remaining
         sim.pause()
         return manager
-    except (KeyError, TypeError, OverflowError, UnicodeError, json.JSONDecodeError) as error:
+    except (
+        KeyError,
+        TypeError,
+        OverflowError,
+        UnicodeError,
+        json.JSONDecodeError,
+    ) as error:
         raise ValueError("Invalid scenario file.") from error

@@ -2,12 +2,14 @@
 
 import random
 from math import isfinite
+
 from game.aircraft import Aircraft, AircraftState
 from game.clearances import ClearanceType
 from game.constants import AIRCRAFT_LIMIT, GameMode
 from sandbox.presets import PRESETS
 
 SHIFT_DURATION = 180
+
 
 class SandboxManager:
     def __init__(self, simulation) -> None:
@@ -37,7 +39,9 @@ class SandboxManager:
 
     def assign_destination(self, plane):
         if not plane.destination:
-            plane.destination = random.choice(("LAND", "NORTH", "EAST", "SOUTH", "WEST"))
+            plane.destination = random.choice(
+                ("LAND", "NORTH", "EAST", "SOUTH", "WEST")
+            )
 
     @staticmethod
     def reached_destination(plane):
@@ -79,11 +83,18 @@ class SandboxManager:
             self.messages.append("Inspect the traffic, then click Resume.")
             return
         self.traffic_rate = "Low"
-        self.messages.append("Three-minute shift started. Guide traffic out of the sector or land it; keep separation. Traffic increases each minute.")
+        self.messages.append(
+            "Three-minute shift started. Guide traffic out of the sector or land it; keep separation. Traffic increases each minute."
+        )
 
     def trigger_emergency(self):
         sim = self.simulation
-        if sim.mode != GameMode.SANDBOX or sim.game_over or self.challenge_finished or self.preset:
+        if (
+            sim.mode != GameMode.SANDBOX
+            or sim.game_over
+            or self.challenge_finished
+            or self.preset
+        ):
             return False
         if self._next_emergency == "closure":
             if sim.runway.closed or sim.runway.occupied_by:
@@ -91,16 +102,23 @@ class SandboxManager:
             sim.runway.closed = True
             self._closure_remaining = 15.0
             self._next_emergency = "priority"
-            self.messages.append("Runway inspection: runway closed for 15 simulation seconds. Go around any approaching traffic; landing clearances are blocked.")
+            self.messages.append(
+                "Runway inspection: runway closed for 15 simulation seconds. Go around any approaching traffic; landing clearances are blocked."
+            )
             self._record(f"Runway {sim.runway.name}: Closed for inspection.")
             return True
-        plane = next((p for p in sim.aircraft.values() if p.altitude > 0 and not p.emergency), None)
+        plane = next(
+            (p for p in sim.aircraft.values() if p.altitude > 0 and not p.emergency),
+            None,
+        )
         if plane is None or any(p.emergency for p in sim.aircraft.values()):
             return False
         plane.emergency = True
         plane.destination = "LAND"
         self._next_emergency = "closure"
-        self.messages.append(f"{plane.callsign}: priority landing requested. Select this aircraft, arrange an approach, check runway availability, and land.")
+        self.messages.append(
+            f"{plane.callsign}: priority landing requested. Select this aircraft, arrange an approach, check runway availability, and land."
+        )
         self._record(f"{plane.callsign}: Priority landing requested.")
         return True
 
@@ -116,8 +134,12 @@ class SandboxManager:
         return result
 
     def _record_warnings(self):
-        conflicts = self.simulation.safety.conflicts(list(self.simulation.aircraft.values()))
-        pairs = {tuple(sorted((conflict.first, conflict.second))) for conflict in conflicts}
+        conflicts = self.simulation.safety.conflicts(
+            list(self.simulation.aircraft.values())
+        )
+        pairs = {
+            tuple(sorted((conflict.first, conflict.second))) for conflict in conflicts
+        }
         for first, second in sorted(pairs - self._warning_pairs):
             self._record(f"{first} / {second}: Separation warning.")
         self._warning_pairs = pairs
@@ -130,7 +152,9 @@ class SandboxManager:
                 self._closure_remaining = 0.0
                 sim.runway.closed = False
                 self.messages.append("Runway inspection complete: runway reopened.")
-                self._record(f"Runway {sim.runway.name}: Inspection complete, runway reopened.")
+                self._record(
+                    f"Runway {sim.runway.name}: Inspection complete, runway reopened."
+                )
         for plane in list(sim.aircraft.values()):
             self.assign_destination(plane)
             landed = plane.state == AircraftState.PARKED and plane.altitude == 0
@@ -150,7 +174,9 @@ class SandboxManager:
                         self.challenge_missed += 1
                 outcome = "Assignment complete" if reached else "Destination missed"
                 self._record(f"{plane.callsign}: {outcome} ({plane.destination}).")
-                self.messages.append(f"{plane.callsign}: {outcome} ({plane.destination}).")
+                self.messages.append(
+                    f"{plane.callsign}: {outcome} ({plane.destination})."
+                )
                 sim.remove_aircraft(plane.callsign)
         if self.emergencies:
             self._emergency_elapsed += seconds
@@ -163,14 +189,24 @@ class SandboxManager:
             if not sim.safety.conflicts(list(sim.aircraft.values()), predict=False):
                 self.challenge_safe_seconds += seconds
             if not self.preset:
-                self.traffic_rate = "Low" if self.challenge_elapsed < 60 else "Medium" if self.challenge_elapsed < 120 else "High"
-            if (self.preset and not sim.aircraft) or self.challenge_elapsed >= SHIFT_DURATION - 1e-9:
+                self.traffic_rate = (
+                    "Low"
+                    if self.challenge_elapsed < 60
+                    else "Medium"
+                    if self.challenge_elapsed < 120
+                    else "High"
+                )
+            if (
+                self.preset and not sim.aircraft
+            ) or self.challenge_elapsed >= SHIFT_DURATION - 1e-9:
                 self.finish_challenge()
 
     def finish_challenge(self, failed=False):
         outcome = "Shift ended by collision" if failed else "Shift complete"
         if self.preset:
-            met_priority = not self.preset.priority or self._first_landing == self.preset.priority
+            met_priority = (
+                not self.preset.priority or self._first_landing == self.preset.priority
+            )
             if not failed:
                 if self.simulation.aircraft:
                     outcome = "Time expired"
@@ -179,22 +215,31 @@ class SandboxManager:
                 else:
                     outcome = "Objective complete"
             if self.preset.priority and not met_priority and self._first_landing:
-                self._record(f"{self._first_landing}: Landed before {self.preset.priority}.")
+                self._record(
+                    f"{self._first_landing}: Landed before {self.preset.priority}."
+                )
         self.challenge_active = False
         self.challenge_finished = True
         score = self.challenge_handled * 100 + round(self.challenge_safe_seconds)
-        self.challenge_report = (f"{outcome}\n"
+        self.challenge_report = (
+            f"{outcome}\n"
             f"Assignments completed: {self.challenge_handled}\n"
             f"Destinations missed: {self.challenge_missed}\n"
             f"Seconds with separation: {round(self.challenge_safe_seconds)}\n"
             f"Unsafe commands prevented: {self.simulation.metrics.unsafe_clearances_prevented}\n"
-            f"Score: {score}")
+            f"Score: {score}"
+        )
         self.simulation.pause()
         self.simulation.session_finished = True
 
     def update(self, dt: float) -> Aircraft | None:
         """Generate at most one arrival per tick, measured in simulation seconds."""
-        if isinstance(dt, bool) or not isinstance(dt, (int, float)) or not isfinite(dt) or dt < 0:
+        if (
+            isinstance(dt, bool)
+            or not isinstance(dt, (int, float))
+            or not isfinite(dt)
+            or dt < 0
+        ):
             raise ValueError("Traffic time step must be finite and nonnegative.")
         if self.traffic_rate != self._previous_rate:
             self._traffic_elapsed = 0.0
@@ -207,11 +252,13 @@ class SandboxManager:
                 self._record(sim.collision.reason)
                 self.finish_challenge(failed=True)
             return None
-        seconds = min(dt * sim.speed, .2)
+        seconds = min(dt * sim.speed, 0.2)
         if self.challenge_active:
             if not sim.paused:
                 seconds = min(seconds, SHIFT_DURATION - self.challenge_elapsed)
-                self.challenge_elapsed = min(SHIFT_DURATION, self.challenge_elapsed + seconds)
+                self.challenge_elapsed = min(
+                    SHIFT_DURATION, self.challenge_elapsed + seconds
+                )
             self._record_warnings()
         if sim.paused:
             return None
@@ -229,13 +276,24 @@ class SandboxManager:
             return None
         # Enter from the radar edge; avoid creating an immediate predicted conflict.
         for _ in range(20):
-            x, y, heading = random.choice(((80, 250, 90), (620, 250, 270),
-                                           (350, 80, 180), (350, 550, 0)))
+            x, y, heading = random.choice(
+                ((80, 250, 90), (620, 250, 270), (350, 80, 180), (350, 550, 0))
+            )
             altitude = random.choice((2000, 3000, 4000, 5000))
             while f"ACADEMY {self.next_number:02d}" in sim.aircraft:
                 self.next_number += 1
-            plane = Aircraft(f"ACADEMY {self.next_number:02d}", x, y, heading,
-                             altitude, 90, heading, altitude, 90, AircraftState.AIRBORNE)
+            plane = Aircraft(
+                f"ACADEMY {self.next_number:02d}",
+                x,
+                y,
+                heading,
+                altitude,
+                90,
+                heading,
+                altitude,
+                90,
+                AircraftState.AIRBORNE,
+            )
             conflicts = sim.safety.conflicts([*sim.aircraft.values(), plane])
             if any(plane.callsign in (c.first, c.second) for c in conflicts):
                 continue
@@ -246,8 +304,12 @@ class SandboxManager:
         return None
 
     def spawn(self) -> Aircraft | None:
-        if (self.challenge_active or self.simulation.game_over or self.simulation.session_finished
-                or len(self.simulation.aircraft) >= AIRCRAFT_LIMIT):
+        if (
+            self.challenge_active
+            or self.simulation.game_over
+            or self.simulation.session_finished
+            or len(self.simulation.aircraft) >= AIRCRAFT_LIMIT
+        ):
             return None
         while f"ACADEMY {self.next_number:02d}" in self.simulation.aircraft:
             self.next_number += 1
@@ -256,7 +318,17 @@ class SandboxManager:
         heading = random.choice((45, 90, 135, 180, 225, 270, 315))
         altitude = random.choice((2000, 3000, 4000, 5000))
         speed = random.randrange(70, 121)
-        plane = Aircraft(callsign, random.randrange(90, 610), random.randrange(85, 560), heading,
-                         altitude, speed, heading, altitude, speed, AircraftState.AIRBORNE)
+        plane = Aircraft(
+            callsign,
+            random.randrange(90, 610),
+            random.randrange(85, 560),
+            heading,
+            altitude,
+            speed,
+            heading,
+            altitude,
+            speed,
+            AircraftState.AIRBORNE,
+        )
         self.assign_destination(plane)
         return plane if self.simulation.spawn_aircraft(plane) else None

@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Small event vocabulary shared by story and presentation code."""
+
 from dataclasses import dataclass
 from enum import Enum, auto
+
 
 class EventType(Enum):
     AIRCRAFT_SPAWNED = auto()
@@ -14,6 +16,7 @@ class EventType(Enum):
     OBJECTIVE_COMPLETED = auto()
     DIALOGUE_FINISHED = auto()
     CHAPTER_COMPLETED = auto()
+
 
 @dataclass(frozen=True)
 class GameEvent:
