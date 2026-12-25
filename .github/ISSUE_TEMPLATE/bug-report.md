@@ -19,3 +19,7 @@ If applicable, add screenshots to help explain your problem.
 
 **Additional context**
 Add any other context about the problem here.
+
+## AI disclosure
+
+If you used AI to generate or edit any part of this submission, name the tool and describe what it generated or changed. Maintainer disclosure is voluntary. See [AI_POLICY.md](https://github.com/KyotoBlazeDev/LtATC-Python-The-Game/blob/HEAD/AI_POLICY.md).

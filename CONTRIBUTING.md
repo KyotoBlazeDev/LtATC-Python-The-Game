@@ -120,29 +120,17 @@ Contributions must:
 - Focus on safety lessons rather than entertainment value.
 Do not reproduce copyrighted reports or long passages verbatim.
 
-## Zero-Tolerance AI & Automation Policy (Adapted from QEMU's 2025 Policy)
-To protect **GPL-3.0-or-later** copyright provenance, ensure clean code maintainability, and keep this repository a human-to-human collaboration, **external contributions containing any AI-generated content are strictly prohibited**.
+## AI-Assisted Contributions
 
-*(Note: While the project maintainer uses AI-assisted tools internally under strict review, external pull requests and issues must be 100% human-authored.)*
+Before opening a pull request or issue, read the [AI/LLM Contribution Policy](AI_POLICY.md). Contributors must disclose AI-assisted material in the submission and describe how they used the tool. Maintainer disclosure is voluntary.
 
-### 1. Strictly Banned
-* **No AI-Generated Code or Assets:** Do not submit code, tests, scripts, artwork, or documentation generated or modified by Large Language Models (LLMs), AI coding assistants (e.g., Copilot, Codex, Claude, Cursor), or generative art tools.
-* **No AI-Written Communication:** Commit messages, pull request descriptions, issue reports, and replies to review feedback **must be written entirely by a human**.
-* **No Autonomous AI Agents:** Automated bots or AI agents are strictly forbidden from opening issues, submitting pull requests, or posting comments on this repository.
-* **No AI Bug Scanner Dumps:** Do not submit automated fuzzer logs or LLM-generated vulnerability/bug reports. All bug reports must be manually reproduced and written by a human.
+## Developer Certificate of Origin
 
-### 2. Contributor Certification (`Signed-off-by`)
-By submitting a pull request, you certify that:
-1. You wrote the entire contribution yourself without generative AI tools.
-2. You have the legal right to submit the work under **GNU GPL-3.0-or-later**.
-3. You understand every line of code and have tested it locally.
+Sign off each commit with `git commit -s` to certify that you have the right to submit your contribution under the applicable license.
 
-Include a Developer Certificate of Origin sign-off in your commit messages (`git commit -s`):
 ```text
 Signed-off-by: Your Name <your.email@example.com>
 ```
-
-*Pull requests or issues suspected of using generative AI or automated agents will be closed immediately without review. Repeated violations will result in a ban under the [Code of Conduct](CODE_OF_CONDUCT.md).*
 
 ## Pull Requests
 Keep each pull request focused on one clear change.
