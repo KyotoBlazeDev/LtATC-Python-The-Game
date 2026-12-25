@@ -1,0 +1,4 @@
+imports:
+  provided:
+    # The optional GTK frontend gets gi from the system PyGObject package.
+    - gi

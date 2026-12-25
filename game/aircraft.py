@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 from enum import Enum, auto
-from math import atan2, cos, degrees, hypot, radians, sin
+from math import cos, radians, sin
 
 class AircraftState(Enum):
     PARKED = auto()
