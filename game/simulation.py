@@ -1,15 +1,17 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import logging
-from math import isfinite
-from dataclasses import dataclass
 from collections import deque
+from dataclasses import dataclass
+from math import isfinite
+
 from game.aircraft import Aircraft, AircraftState
 from game.clearances import Clearance, ClearanceType
+from game.collision import find_collision
 from game.constants import AIRCRAFT_LIMIT, GameMode
 from game.runway import Runway
 from game.safety import SafetySystem, ValidationResult
-from game.collision import find_collision
+
 
 @dataclass
 class Metrics:
@@ -18,6 +20,7 @@ class Metrics:
     unsafe_clearances_prevented: int = 0
     self_corrections: int = 0
     instructor_interventions: int = 0
+
 
 class Simulation:
     def __init__(self) -> None:
@@ -57,7 +60,12 @@ class Simulation:
         self._trail_elapsed = 0.0
 
     def spawn_aircraft(self, aircraft: Aircraft) -> bool:
-        if self.game_over or self.session_finished or len(self.aircraft) >= AIRCRAFT_LIMIT or aircraft.callsign in self.aircraft:
+        if (
+            self.game_over
+            or self.session_finished
+            or len(self.aircraft) >= AIRCRAFT_LIMIT
+            or aircraft.callsign in self.aircraft
+        ):
             return False
         self.aircraft[aircraft.callsign] = aircraft
         self.trails[aircraft.callsign] = deque([(aircraft.x, aircraft.y)], maxlen=20)
@@ -89,7 +97,11 @@ class Simulation:
             self.paused = False
 
     def set_speed(self, multiplier: float) -> None:
-        if isinstance(multiplier, bool) or not isinstance(multiplier, (int, float)) or not isfinite(multiplier):
+        if (
+            isinstance(multiplier, bool)
+            or not isinstance(multiplier, (int, float))
+            or not isfinite(multiplier)
+        ):
             raise ValueError("Simulation speed must be a finite number.")
         if not 0.25 <= multiplier <= 4.0:
             raise ValueError("Simulation speed must be between 0.25x and 4.0x.")
@@ -98,17 +110,32 @@ class Simulation:
     def update(self, dt: float) -> None:
         if self.paused or self.game_over or self.session_finished:
             return
-        if isinstance(dt, bool) or not isinstance(dt, (int, float)) or not isfinite(dt) or dt < 0:
-            raise ValueError("Simulation time step must be a finite, nonnegative number.")
+        if (
+            isinstance(dt, bool)
+            or not isinstance(dt, (int, float))
+            or not isfinite(dt)
+            or dt < 0
+        ):
+            raise ValueError(
+                "Simulation time step must be a finite, nonnegative number."
+            )
         interactive = self.mode in {GameMode.LESSON, GameMode.SANDBOX}
-        if interactive and self.training_safety and any(
-                c.critical for c in self.safety.conflicts(list(self.aircraft.values()), predict=False)):
+        if (
+            interactive
+            and self.training_safety
+            and any(
+                c.critical
+                for c in self.safety.conflicts(
+                    list(self.aircraft.values()), predict=False
+                )
+            )
+        ):
             self.pause()
             return
         previous = {p.callsign: (p.x, p.y, p.altitude) for p in self.aircraft.values()}
         for plane in list(self.aircraft.values()):
             try:
-                plane.update(min(dt * self.speed, .2))
+                plane.update(min(dt * self.speed, 0.2))
             except (TypeError, ValueError, OverflowError):
                 logging.exception("Could not update %s", plane.callsign)
         if interactive:
@@ -119,26 +146,41 @@ class Simulation:
                     x, y, altitude = previous[plane.callsign]
                     plane.x = x + (plane.x - x) * fraction
                     plane.y = y + (plane.y - y) * fraction
-                    plane.altitude = round(altitude + (plane.altitude - altitude) * fraction)
+                    plane.altitude = round(
+                        altitude + (plane.altitude - altitude) * fraction
+                    )
                 self.pause()
-            elif self.training_safety and (impact or any(
-                    c.critical for c in self.safety.conflicts(list(self.aircraft.values()), predict=False))):
+            elif self.training_safety and (
+                impact
+                or any(
+                    c.critical
+                    for c in self.safety.conflicts(
+                        list(self.aircraft.values()), predict=False
+                    )
+                )
+            ):
                 self.pause()
         if self.runway.occupied_by:
             occupant = self.get_aircraft(self.runway.occupied_by)
             if occupant is None or not occupant.on_runway:
                 self.runway.occupied_by = None
-        self._trail_elapsed += min(dt * self.speed, .2)
-        if self._trail_elapsed >= .5:
+        self._trail_elapsed += min(dt * self.speed, 0.2)
+        if self._trail_elapsed >= 0.5:
             self._trail_elapsed = 0.0
             for plane in self.aircraft.values():
-                self.trails.setdefault(plane.callsign, deque(maxlen=20)).append((plane.x, plane.y))
+                self.trails.setdefault(plane.callsign, deque(maxlen=20)).append(
+                    (plane.x, plane.y)
+                )
 
     def transmit(self, callsign: str, clearance: Clearance) -> ValidationResult:
         if self.session_finished:
-            return ValidationResult(False, "WARNING", "Shift complete. Start a new shift or Retry.")
+            return ValidationResult(
+                False, "WARNING", "Shift complete. Start a new shift or Retry."
+            )
         if self.game_over:
-            return ValidationResult(False, "WARNING", "Game over. Retry or return to the main menu.")
+            return ValidationResult(
+                False, "WARNING", "Game over. Retry or return to the main menu."
+            )
         plane = self.get_aircraft(callsign)
         self.metrics.clearances_attempted += 1
         if plane is None:
@@ -146,7 +188,11 @@ class Simulation:
         result = self.safety.validate(self, plane, clearance)
         if not result.safe:
             self.metrics.unsafe_clearances_prevented += 1
-            logging.debug("Unsafe %s request blocked: %s", clearance.clearance_type.name, result.message)
+            logging.debug(
+                "Unsafe %s request blocked: %s",
+                clearance.clearance_type.name,
+                result.message,
+            )
             return result
         self.metrics.clearances_transmitted += 1
         kind, value = clearance.clearance_type, clearance.value

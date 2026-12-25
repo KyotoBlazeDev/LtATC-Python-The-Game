@@ -1,22 +1,39 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Exercise the real bundled GUI without touching the player's saved progress."""
+
 import json
+import tkinter as tk
 import traceback
 from pathlib import Path
-import tkinter as tk
 
+from app_version import current_version
 from sandbox.persistence import load_scenario, save_scenario
 from ui.main_window import ASSETS, MainWindow
-from app_version import current_version
-
 
 REQUIRED_IMAGES = {
-    "logo", "startup", "startup_airport", "training_airport", "Blaze", "Mervyn",
-    "plane_marker", "emblem", "selected_frame", "unselected_frame", "paused",
-    "pause_icon", "play_icon", "reset_icon", "critical", "explosion",
-    "separation_warning_frame", "separation_critical_frame", "directional_prompt",
-    "training_note", "separation_warning", "green_mark",
+    "logo",
+    "startup",
+    "startup_airport",
+    "training_airport",
+    "Blaze",
+    "Mervyn",
+    "plane_marker",
+    "emblem",
+    "selected_frame",
+    "unselected_frame",
+    "paused",
+    "pause_icon",
+    "play_icon",
+    "reset_icon",
+    "critical",
+    "explosion",
+    "separation_warning_frame",
+    "separation_critical_frame",
+    "directional_prompt",
+    "training_note",
+    "separation_warning",
+    "green_mark",
 }
 
 
@@ -26,13 +43,17 @@ def run_smoke_test(report_path):
     try:
         root = tk.Tk()
         callback_errors = []
-        root.report_callback_exception = lambda *args: callback_errors.append(str(args[1]))
+        root.report_callback_exception = lambda *args: callback_errors.append(
+            str(args[1])
+        )
         window = MainWindow(root)
         window._cancel_startup()
         # The build runner supplies an isolated LOCALAPPDATA directory.
         missing_images = REQUIRED_IMAGES.difference(window.images)
         if missing_images:
-            raise RuntimeError("Required images did not load: " + ", ".join(sorted(missing_images)))
+            raise RuntimeError(
+                "Required images did not load: " + ", ".join(sorted(missing_images))
+            )
         frames = sorted((ASSETS / "startup_animation").glob("frame_*.png"))
         if not frames or not (ASSETS / "bedstead.otf").is_file():
             raise RuntimeError("Startup animation or bundled font is missing")
@@ -68,8 +89,13 @@ def run_smoke_test(report_path):
             root.update()
         if callback_errors:
             raise RuntimeError("GUI callbacks failed: " + "; ".join(callback_errors))
-        result = {"ok": True, "version": current_version(), "images": len(window.images),
-                  "animation_frames": len(frames), "sprite_frames": len(sprite.frames)}
+        result = {
+            "ok": True,
+            "version": current_version(),
+            "images": len(window.images),
+            "animation_frames": len(frames),
+            "sprite_frames": len(sprite.frames),
+        }
     except Exception:
         result["error"] = traceback.format_exc()
     finally:

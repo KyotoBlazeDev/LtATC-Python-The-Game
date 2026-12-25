@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Story-specific objective and decision controls."""
-import webbrowser
+
 import tkinter as tk
+import webbrowser
+
 
 class StoryPanel(tk.LabelFrame):
     def __init__(self, parent, on_action):
@@ -29,15 +31,18 @@ class StoryPanel(tk.LabelFrame):
         self.objective.configure(text="CURRENT OBJECTIVE\n" + chapter.objective)
         self.event.configure(text=chapter.event_indicator)
         self.source.configure(text="SOURCE: NTSB " + chapter.source_id)
-        self.source_button.configure(command=lambda url=chapter.source_url: webbrowser.open(url))
+        self.source_button.configure(
+            command=lambda url=chapter.source_url: webbrowser.open(url)
+        )
         self.checkpoint.configure(text="CHECKPOINT: " + chapter.checkpoint_name)
         options = chapter.available_actions() if not chapter.completed else ()
         if options != self._shown_options:
             for child in self.actions.winfo_children():
                 child.destroy()
             for i, (label, action) in enumerate(options):
-                tk.Button(self.actions, text=label, command=lambda a=action: self.on_action(a)).grid(
-                    row=i//2, column=i%2, padx=2, pady=2, sticky="ew")
+                tk.Button(
+                    self.actions, text=label, command=lambda a=action: self.on_action(a)
+                ).grid(row=i // 2, column=i % 2, padx=2, pady=2, sticky="ew")
             for i in range(2):
                 self.actions.columnconfigure(i, weight=1)
             self._shown_options = options

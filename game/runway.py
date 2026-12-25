@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-from dataclasses import dataclass
 import re
+from dataclasses import dataclass
+
 
 @dataclass
 class Runway:
@@ -18,7 +19,9 @@ class Runway:
     @property
     def heading(self) -> int:
         """Return the schematic centerline heading encoded by the designator."""
-        match = re.fullmatch(r"(0?[1-9]|[12]\d|3[0-6])[LRC]?", self.name.strip(), re.IGNORECASE)
+        match = re.fullmatch(
+            r"(0?[1-9]|[12]\d|3[0-6])[LRC]?", self.name.strip(), re.IGNORECASE
+        )
         if match is None:
             raise ValueError(f"Invalid runway designator: {self.name!r}")
         number = int(match.group(1))

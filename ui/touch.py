@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Size classic Tk controls in effective pixels without changing their fonts."""
+
 import math
 
 
@@ -26,13 +27,25 @@ class TouchScroller:
         if not self.enabled():
             return
         # Native menus, text editing and scrollbar thumbs keep their own input.
-        if event.widget.winfo_class() not in ("Button", "Label", "Frame", "Labelframe", "Canvas"):
+        if event.widget.winfo_class() not in (
+            "Button",
+            "Label",
+            "Frame",
+            "Labelframe",
+            "Canvas",
+        ):
             return
         widget = event.widget
         canvases = self.canvases()
         while widget is not None:
             if widget in canvases and widget.yview() != (0.0, 1.0):
-                self.gesture = (widget, event.widget, event.y_root, widget.yview()[0], False)
+                self.gesture = (
+                    widget,
+                    event.widget,
+                    event.y_root,
+                    widget.yview()[0],
+                    False,
+                )
                 if event.widget.winfo_class() == "Button":
                     # Defer activation until release so a swipe never issues a clearance.
                     return "break"
@@ -59,7 +72,10 @@ class TouchScroller:
         canvas, source, start, fraction, dragging = gesture
         if source.winfo_class() == "Button":
             if not dragging and source.winfo_exists():
-                x, y = event.x_root - source.winfo_rootx(), event.y_root - source.winfo_rooty()
+                x, y = (
+                    event.x_root - source.winfo_rootx(),
+                    event.y_root - source.winfo_rooty(),
+                )
                 if 0 <= x < source.winfo_width() and 0 <= y < source.winfo_height():
                     source.invoke()
             return "break"
@@ -88,7 +104,8 @@ def size_touch_control(widget, enabled):
         padx, pady = (widget.winfo_pixels(value) for value in original)
         widget.configure(
             padx=padx + max(0, math.ceil((target - widget.winfo_reqwidth()) / 2)),
-            pady=pady + max(0, math.ceil((target - widget.winfo_reqheight()) / 2)))
+            pady=pady + max(0, math.ceil((target - widget.winfo_reqheight()) / 2)),
+        )
 
 
 def size_touch_tree(widget, enabled):
