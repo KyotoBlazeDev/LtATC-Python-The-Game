@@ -15,6 +15,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  quality-gate:
+    name: aislop AI Code Quality Gate
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: aislop — AI Code Quality Gate
+        uses: scanaislop/aislop@v0.25.1
+
   test:
     name: Python ${{ matrix.python-version }}
     runs-on: ubuntu-24.04
