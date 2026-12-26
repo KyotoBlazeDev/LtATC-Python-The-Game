@@ -1,3 +1,5 @@
+![LtATC release notes with Mervyn and a radar sweep.](docs/media/release.gif)
+
 # LtATC v0.9.0-beta-9 — December 20, 2026
 
 - The Training Manager displays an AI-assisted airport banner (`training_airport.png`)

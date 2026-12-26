@@ -3,7 +3,7 @@
 [![Tests](https://github.com/KyotoBlazeDev/LtATC-Python-The-Game/actions/workflows/python-app.yml/badge.svg?branch=main&event=push)](https://github.com/KyotoBlazeDev/LtATC-Python-The-Game/actions/workflows/python-app.yml)
 [![Portable build](https://github.com/KyotoBlazeDev/LtATC-Python-The-Game/actions/workflows/release.yml/badge.svg?branch=main&event=workflow_dispatch)](https://github.com/KyotoBlazeDev/LtATC-Python-The-Game/actions/workflows/release.yml)
 
-<img width="1099" height="278" alt="LtATC_Python_The_Game_logo" src="https://github.com/user-attachments/assets/d94e3394-95b7-4bab-95a0-95dcecce6ee5" />
+![LtATC Python The Game with Mervyn and a sweeping radar.](docs/media/ltatc.gif)
 
 LtATC: Python The Game is an educational ATC game prototype, but its 1990s theme from the Windows 95 era. The retro-style look is pixelated, and it captures a Windows 95-era feel. It is not intended for real-world air traffic control training or operational use.
 
@@ -130,6 +130,9 @@ and compare it with the supplied checksum file. A checksum confirms the download
 file's contents; it is not a publisher signature.
 
 ## Gameplay / How to use
+
+![Mervyn points to the Sandbox radar with a sweeping line, two aircraft, and their flight strips.](docs/media/radar-scope.gif)
+
 The Tkinter window opens to the main menu. Story Mode offers four case studies; Lesson Mode offers four separate guided exercises; Sandbox Mode is free experimentation without story consequences. Click an aircraft marker to select it. In Story Mode, use the **Story objective** decision buttons to review evidence, choose a safety response, and read the documented outcome. Standard clearance buttons are reserved for Lesson and Sandbox modes. Advance case narration with **Next dialogue**.
 
 Lesson 4 guides ARRIVAL 04 through approach, a practice go-around, a second approach, a runway check, and landing. Follow the current objective in the lesson panel; completion requires the aircraft to stop and release the runway.
@@ -177,6 +180,8 @@ Choose **View → DOS Console** for a separate 80 × 25 blue-screen tactical vie
 KyotoBlazeDev hand-made the original LtATC artwork, including Mervyn, the game logo, and the aircraft sprites. The Training Manager pairs the developer's Mervyn illustration with an AI-assisted airport banner drawn by Codex using the Pixel Art MCP tools. See [the asset notes](assets/README.txt) for the files and usage.
 
 AI-assisted development tools, including Codex, may assist with programming, debugging, and implementation under human supervision.
+
+Codex created the documentation GIFs using PixelForge and Pillow. They feature KyotoBlazeDev's original Mervyn artwork and custom LtATC lettering inspired by UMC branding.
 
 The developer retains creative control and responsibility for the project's design and published content.
 
