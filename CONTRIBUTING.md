@@ -1,9 +1,8 @@
-# Contributing Guide for the LtATC
-Welcome to contributing to the LtATC: Python The Game! Please read the contributing guidelines before you use
-Any issues and bugs are appreciated. But it's important to read this.
+# Contributing to LtATC: Python The Game
 
-## Contributing guide
-Please follow [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+![Mervyn points to the LtATC contributing guide title beside a sweeping radar.](docs/media/contributing.gif)
+
+Before opening an issue or pull request, read the [Code of Conduct](CODE_OF_CONDUCT.md) and the [AI disclosure guidelines](#ai-assisted-contributions).
 
 ## Ways to Contribute
 You can help by:
@@ -41,6 +40,8 @@ For Tk lifecycle problems, mention whether the issue occurred after:
 Do not include passwords, private files, or other sensitive information.
 
 ## Development Setup
+
+Use Python 3.11 or newer.
 
 Clone the repository:
 ```bash
@@ -87,6 +88,12 @@ UI changes should be tested at:
 - 175% scaling
 Pay particular attention to long titles, wrapped text, status fields, menus, dialogs, and controls near the bottom of the window.
 
+## Aislop quality gate
+
+![Aislop scans code, a contributor inspects the findings, and the checks run again.](docs/media/aislop-gate.gif)
+
+On pull requests targeting `main`, the [Python workflow](.github/workflows/python-app.yml) runs the Aislop code quality gate. Open the check in the pull request to inspect any findings. If you make a correction, run the relevant tests locally and push the update to verify it in CI.
+
 ## Coding Guidelines
 - Follow the existing project structure and coding style.
 - Keep gameplay logic separate from Tkinter presentation where practical.
@@ -122,7 +129,18 @@ Do not reproduce copyrighted reports or long passages verbatim.
 
 ## AI-Assisted Contributions
 
-Before opening a pull request or issue, read the [AI/LLM Contribution Policy](AI_POLICY.md). Contributors must disclose AI-assisted material in the submission and describe how they used the tool. Maintainer disclosure is voluntary.
+![Speech bubble over an AI-assisted submission.](docs/media/ai-disclosure.gif)
+
+In each issue or pull request that includes AI-generated or AI-edited material, name the tool and describe what it generated or changed. This applies to the issue or pull request text itself, too. Maintainers may disclose their own AI use voluntarily.
+
+![Review the submission.](docs/media/ai-review.gif)
+![Take responsibility for your work.](docs/media/ai-responsibility.gif)
+
+Review the entire submission before posting. You are responsible for its accuracy, quality, and licensing.
+
+![Mervyn stamps a rejected submission.](docs/media/ai-submission-rejected.gif)
+
+Maintainers may ask for clarification or reject a submission if a required disclosure is missing or the material fails review. See the [AI/LLM Contribution Policy](AI_POLICY.md) for an example disclosure and the review criteria.
 
 ## Developer Certificate of Origin
 
@@ -133,6 +151,9 @@ Signed-off-by: Your Name <your.email@example.com>
 ```
 
 ## Pull Requests
+
+![Keep each pull request focused on one change, run the tests, and sign off each commit.](docs/media/contribution-steps.gif)
+
 Keep each pull request focused on one clear change.
 A pull request should include:
 - A concise description of the change

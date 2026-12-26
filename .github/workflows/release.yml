@@ -170,15 +170,17 @@ jobs:
           GH_REPO: ${{ github.repository }}
           RELEASE_TAG: ${{ needs.validate.outputs.tag }}
         run: |
-          notes=(--generate-notes)
+          artwork="https://raw.githubusercontent.com/$GH_REPO/$GITHUB_SHA/docs/media/release.gif"
+          notes=(--generate-notes --notes "![LtATC release notes]($artwork)")
           if [[ "$RELEASE_TAG" == "$(python -c 'from app_version import VERSION; print(VERSION)')" ]]; then
-            notes=(--notes-file RELEASE_NOTES.md)
+            sed "s|](docs/media/release.gif)|]($artwork)|" RELEASE_NOTES.md > draft-notes.md
+            notes=(--notes-file draft-notes.md)
           fi
           if gh release view "$RELEASE_TAG" --json isDraft > release.json; then
             python -c 'import json; assert json.load(open("release.json"))["isDraft"], "Refusing to replace a published release"'
             gh release upload "$RELEASE_TAG" artifacts/*.zip artifacts/*.zip.sha256 --clobber
             if [[ "${notes[0]}" == '--notes-file' ]]; then
-              gh release edit "$RELEASE_TAG" --notes-file RELEASE_NOTES.md
+              gh release edit "$RELEASE_TAG" "${notes[@]}"
             fi
           else
             options=()
